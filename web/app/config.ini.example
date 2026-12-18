@@ -1,0 +1,49 @@
+; =====================================================================
+;  Pagos Panateca · configuración
+;  Este fichero vive FUERA de la web: /var/lib/tony-pagospanateca/config.ini
+;  (o en la carpeta que indique la variable de entorno PG_DATA_DIR).
+;  Cualquier clave puede sobrescribirse con la variable de entorno PG_<CLAVE>.
+; =====================================================================
+
+APP_NAME = "Pagos Panateca"
+TIMEZONE = "Atlantic/Canary"
+
+; Valor de la moneda: 1 Gallardito = 0,50 €
+EUR_PER_G = 0.5
+
+; Dirección pública (la que lleva el QR impreso)
+PUBLIC_URL = "https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/"
+
+; Secreto que se mezcla con cada PIN antes de guardarlo (64 caracteres
+; hexadecimales). Lo genera «php app/cli.php init». NO lo cambies después:
+; todos los PIN dejarían de valer. Guárdalo en la copia de seguridad.
+PIN_PEPPER = ""
+
+; true en el servidor (HTTPS). Solo false para pruebas en local con http.
+COOKIE_SECURE = true
+
+; Pagos
+PAYMENT_EXPIRY_MIN = 10      ; minutos que una solicitud espera en barra antes de caducar
+MAX_PAYMENT_G = 40           ; máximo por pago (40 G = 20 €)
+MAX_RECHARGE_G = 400         ; máximo por recarga (400 G = 200 €)
+DEFAULT_DAILY_LIMIT_G = 20   ; límite diario para cuentas nuevas (0 = sin límite)
+
+; Seguridad del acceso
+LOGIN_MAX_FAILS = 4          ; fallos permitidos...
+LOGIN_WINDOW_MIN = 60        ; ...dentro de esta ventana (minutos)
+LOCK_MIN = 60                ; duración del bloqueo temporal
+IP_MAX_FAILS = 25            ; fallos por conexión (IP)...
+IP_WINDOW_MIN = 15           ; ...en esta ventana, antes de frenarla
+
+; Sesiones
+SESSION_DAYS_USER = 30       ; clientes: el QR les deja entrar sin teclear durante 30 días
+SESSION_HOURS_CAFE = 14      ; tableta de la barra
+SESSION_HOURS_ADMIN = 8
+ADMIN_IDLE_MIN = 30          ; Administración se cierra tras 30 min sin uso
+
+; Registro desde el QR (las cuentas quedan pendientes hasta que Jefatura las activa)
+ALLOW_SELF_REGISTER = true
+REGISTER_MAX_PER_IP_H = 5
+
+; Copias diarias automáticas en <datos>/copias
+BACKUP_KEEP_DAYS = 30

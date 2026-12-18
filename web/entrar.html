@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrar · Pagos Panateca · Paga con Gallarditos</title>
+  <meta name="description" content="Paga en la cafetería Panateca del CIFP Tony Gallardo con Gallarditos, la moneda interna del centro (1 Gallardito = 0,50 €). Entra con tu usuario y tu PIN.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F7F2E8">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pagos Panateca · CIFP Tony Gallardo">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Pagos Panateca · Paga con Gallarditos">
+  <meta property="og:description" content="La forma de pagar en la cafetería Panateca sin efectivo: 1 Gallardito = 0,50 €.">
+  <meta property="og:url" content="https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/">
+  <meta property="og:image" content="https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Moneda Gallardito junto al logotipo de Panateca">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/gallardito-icono.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/app.css?v=1">
+  <script src="assets/js/comun.js?v=1" defer></script>
+  <script src="assets/js/entrar.js?v=1" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <main class="contenido" id="contenido">
+    <header class="portada">
+      <img class="portada__logo" src="assets/img/logo-panateca.webp" width="96" height="96" alt="Logotipo de Panateca, la cafetería del CIFP Tony Gallardo">
+      <h1>Paga con Gallarditos</h1>
+      <p class="portada__lema"><img class="portada__moneda" src="assets/img/gallardito-icono.svg" width="54" height="54" alt=""> 1 Gallardito = 0,50 €</p>
+    </header>
+
+    <div class="pestanas" role="tablist" aria-label="Entrar o crear cuenta">
+      <button type="button" role="tab" id="tab-entrar" aria-controls="panel-entrar" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" id="tab-registro" aria-controls="panel-registro" aria-selected="false">Crear cuenta</button>
+    </div>
+
+    <section class="tarjeta" id="panel-entrar" role="tabpanel" aria-labelledby="tab-entrar">
+      <div class="aviso" id="aviso-caducada" hidden>Tu sesión ha caducado. Vuelve a entrar.</div>
+      <div class="error" id="error-entrar" hidden role="alert"></div>
+      <form id="form-entrar" novalidate>
+        <div class="campo">
+          <label for="login">Usuario o correo electrónico</label>
+          <input id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="120">
+        </div>
+        <div class="campo">
+          <label for="secreto" id="etq-secreto">PIN (4 cifras)</label>
+          <input id="secreto" name="secreto" type="password" class="pin" inputmode="numeric" maxlength="4" autocomplete="current-password" required>
+          <div class="ayuda">Tras 4 intentos fallidos en una hora, la cuenta se bloquea temporalmente.</div>
+        </div>
+        <button class="boton boton--primario boton--bloque boton--grande" type="submit">Entrar</button>
+      </form>
+      <p class="centro mt mb0"><button type="button" class="enlace-boton" id="modo-personal">Soy personal de barra o de Jefatura</button></p>
+    </section>
+
+    <section class="tarjeta" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
+      <div id="registro-cerrado" class="aviso" hidden>El registro está cerrado. Pide tu cuenta en Jefatura de Estudios.</div>
+      <div class="error" id="error-registro" hidden role="alert"></div>
+      <div class="exito" id="ok-registro" hidden role="status"></div>
+      <form id="form-registro" novalidate>
+        <p class="peq gris">Tu cuenta quedará <strong>pendiente</strong> hasta que Jefatura de Estudios la active. Allí también recargas Gallarditos pagando en efectivo.</p>
+        <div class="campo">
+          <label for="r-nombre">Nombre y apellidos</label>
+          <input id="r-nombre" name="full_name" type="text" autocomplete="name" required minlength="5" maxlength="80">
+        </div>
+        <div class="campo">
+          <label for="r-grupo">Curso o grupo <span class="gris">(opcional)</span></label>
+          <input id="r-grupo" name="group_name" type="text" maxlength="40" placeholder="p. ej. 1.º Cocina A, profesorado…">
+        </div>
+        <div class="campo">
+          <label for="r-usuario">Nombre de usuario</label>
+          <input id="r-usuario" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" pattern="[a-z0-9][a-z0-9._\-]{2,31}">
+          <div class="ayuda">Minúsculas sin tildes, números, punto o guion. Ej.: maria.perez</div>
+        </div>
+        <div class="campo">
+          <label for="r-correo">Correo electrónico</label>
+          <input id="r-correo" name="email" type="email" autocomplete="email" required maxlength="120">
+        </div>
+        <div class="campo">
+          <label for="r-pin">Elige un PIN de 4 cifras</label>
+          <input id="r-pin" name="pin" type="password" class="pin" inputmode="numeric" maxlength="4" autocomplete="new-password" required>
+          <div class="ayuda">No valen repetidas (1111) ni seguidas (1234). No lo compartas con nadie.</div>
+        </div>
+        <div class="campo">
+          <label for="r-pin2">Repite el PIN</label>
+          <input id="r-pin2" type="password" class="pin" inputmode="numeric" maxlength="4" autocomplete="new-password" required>
+        </div>
+        <div class="trampa" aria-hidden="true">
+          <label for="r-web">No rellenes este campo</label>
+          <input id="r-web" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="campo casilla">
+          <input id="r-acepto" name="accept" type="checkbox" required>
+          <label for="r-acepto">He leído y acepto las <a href="terminos.html" target="_blank" rel="noopener">condiciones de uso</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. Si soy menor de 14 años, mi familia lo ha autorizado.</label>
+        </div>
+        <button class="boton boton--primario boton--bloque boton--grande" type="submit">Crear mi cuenta</button>
+      </form>
+    </section>
+  </main>
+  <footer class="pie">
+    <a href="moneda.html">La moneda</a> · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Condiciones</a>
+    <span class="pie__visitas"></span>
+    <br>Panateca · CIFP Tony Gallardo · Las Palmas de Gran Canaria
+  </footer>
+</body>
+</html>

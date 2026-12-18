@@ -1,0 +1,13 @@
+# Datos locales de prueba (nunca al repositorio)
+dev-data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+config.ini
+
+# Renders temporales de las plantillas de imagen
+dev/*.png
+
+__pycache__/
+*.pyc
+.claude/settings.local.json

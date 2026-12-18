@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Administración · Pagos Panateca</title>
+  <meta name="description" content="Administración de Pagos Panateca: usuarios, recargas, límites, devoluciones y auditoría.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F7F2E8">
+  <link rel="icon" href="assets/img/gallardito-icono.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/app.css?v=1">
+  <script src="assets/js/comun.js?v=1" defer></script>
+  <script src="assets/js/admin.js?v=1" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <img class="cabecera__logo" src="assets/img/logo-panateca.webp" width="42" height="42" alt="Panateca">
+    <div class="cabecera__titulo"><small>Administración</small><span id="quien">…</span></div>
+    <div class="cabecera__der">
+      <a class="boton boton--suave boton--chico" href="barra.html">Ver barra</a>
+      <button class="boton boton--suave boton--chico" type="button" id="mi-clave">Mi contraseña</button>
+      <button class="boton boton--suave boton--chico" type="button" data-salir>Salir</button>
+    </div>
+  </header>
+  <nav class="admin-nav" role="tablist" aria-label="Secciones de administración">
+    <button type="button" role="tab" data-sec="resumen" aria-selected="true">Resumen</button>
+    <button type="button" role="tab" data-sec="usuarios" aria-selected="false">Usuarios</button>
+    <button type="button" role="tab" data-sec="movimientos" aria-selected="false">Movimientos</button>
+    <button type="button" role="tab" data-sec="solicitudes" aria-selected="false">Pagos del día</button>
+    <button type="button" role="tab" data-sec="auditoria" aria-selected="false">Auditoría</button>
+    <button type="button" role="tab" data-sec="qr" aria-selected="false">QR de la cafetería</button>
+  </nav>
+
+  <main class="contenido contenido--ancho" id="contenido">
+    <!-- RESUMEN -->
+    <section data-panel="resumen" aria-label="Resumen">
+      <div class="rejilla-cifras" id="cifras"></div>
+      <div class="ficha">
+        <section class="tarjeta">
+          <h2>Cuentas pendientes de activar</h2>
+          <p class="peq gris">Se registraron desde el QR. Comprueba la identidad antes de activarlas.</p>
+          <div id="pendientes"></div>
+        </section>
+        <section class="tarjeta">
+          <h2>Integridad</h2>
+          <p class="peq gris">Comprueba que la cadena de auditoría no ha sido alterada y que cada saldo coincide con la suma de sus movimientos.</p>
+          <div id="integridad"></div>
+          <button class="boton boton--suave" type="button" id="comprobar">Comprobar ahora</button>
+          <h3 class="mt">Cuentas bloqueadas</h3>
+          <div id="bloqueadas"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section data-panel="usuarios" hidden aria-label="Usuarios">
+      <div id="usuarios-lista">
+        <div class="filtros">
+          <div class="campo"><label for="u-q">Buscar</label><input id="u-q" type="search" placeholder="Nombre, usuario, correo o grupo"></div>
+          <div class="campo"><label for="u-rol">Rol</label><select id="u-rol"><option value="">Todos</option><option value="user">Clientes</option><option value="cafe">Cafetería</option><option value="admin">Administración</option></select></div>
+          <div class="campo"><label for="u-estado">Estado</label><select id="u-estado"><option value="">Todos</option><option value="active">Activos</option><option value="pending">Pendientes</option><option value="disabled">Desactivados</option></select></div>
+          <button class="boton boton--primario" type="button" id="nuevo-usuario">+ Nuevo usuario</button>
+        </div>
+        <div class="tarjeta tabla-env"><table class="tabla"><thead><tr><th>Nombre</th><th>Usuario</th><th>Grupo</th><th>Rol</th><th>Estado</th><th class="num">Saldo</th><th class="num">Límite/día</th></tr></thead><tbody id="usuarios"></tbody></table></div>
+      </div>
+      <div id="usuario-ficha" hidden></div>
+    </section>
+
+    <!-- MOVIMIENTOS -->
+    <section data-panel="movimientos" hidden aria-label="Movimientos">
+      <div class="filtros">
+        <div class="campo"><label for="m-q">Usuario</label><input id="m-q" type="search" placeholder="Nombre o usuario"></div>
+        <div class="campo"><label for="m-tipo">Tipo</label><select id="m-tipo"><option value="">Todos</option><option value="recharge">Recargas</option><option value="payment">Pagos</option><option value="reversal">Reversiones</option></select></div>
+        <div class="campo"><label for="m-desde">Desde</label><input id="m-desde" type="date"></div>
+        <div class="campo"><label for="m-hasta">Hasta</label><input id="m-hasta" type="date"></div>
+        <a class="boton boton--suave" id="m-csv" href="api/admin/transactions.csv">Descargar CSV</a>
+      </div>
+      <div class="tarjeta tabla-env"><table class="tabla"><thead><tr><th>#</th><th>Fecha</th><th>Usuario</th><th>Tipo</th><th class="num">G</th><th class="num">€</th><th class="num">Saldo</th><th>Por</th><th>Nota</th><th></th></tr></thead><tbody id="movimientos"></tbody></table></div>
+      <p class="peq gris" id="m-total"></p>
+    </section>
+
+    <!-- SOLICITUDES -->
+    <section data-panel="solicitudes" hidden aria-label="Pagos del día">
+      <div class="filtros"><div class="campo"><label for="s-dia">Día</label><input id="s-dia" type="date"></div></div>
+      <div class="tarjeta tabla-env"><table class="tabla"><thead><tr><th>#</th><th>Hora</th><th>Cliente</th><th class="num">G</th><th>Código</th><th>Estado</th><th>Motivo</th></tr></thead><tbody id="solicitudes"></tbody></table></div>
+    </section>
+
+    <!-- AUDITORÍA -->
+    <section data-panel="auditoria" hidden aria-label="Auditoría">
+      <div class="filtros">
+        <div class="campo"><label for="a-evento">Evento</label><select id="a-evento"><option value="">Todos</option></select></div>
+        <div class="campo"><label for="a-desde">Desde</label><input id="a-desde" type="date"></div>
+        <div class="campo"><label for="a-hasta">Hasta</label><input id="a-hasta" type="date"></div>
+      </div>
+      <div class="tarjeta tabla-env"><table class="tabla"><thead><tr><th>#</th><th>Fecha y hora</th><th>Evento</th><th>Quién</th><th>A quién</th><th class="num">G</th><th>Detalles</th><th>IP</th><th>Huella</th></tr></thead><tbody id="auditoria"></tbody></table></div>
+      <p class="peq gris" id="a-total"></p>
+    </section>
+
+    <!-- QR -->
+    <section data-panel="qr" hidden aria-label="QR de la cafetería">
+      <div class="tarjeta qr-caja">
+        <h2>QR estático de la cafetería</h2>
+        <p>Imprímelo y ponlo en la barra. Lleva a <strong id="qr-url"></strong>: si el cliente no ha entrado le pide usuario y PIN; si ya entró, abre directamente su pantalla de pago.</p>
+        <img src="assets/img/qr-pagospanateca.svg" width="260" height="260" alt="Código QR para pagar con Gallarditos en Panateca">
+        <div class="botonera mt" id="qr-botones">
+          <a class="boton boton--primario" href="cartel-qr.html" target="_blank" rel="noopener">Abrir cartel para imprimir</a>
+          <a class="boton boton--suave" href="assets/img/qr-pagospanateca.svg" download>Descargar QR (SVG)</a>
+          <a class="boton boton--suave" href="assets/img/qr-pagospanateca.png" download>Descargar QR (PNG)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="pie"><a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Condiciones</a> <span class="pie__visitas"></span></footer>
+</body>
+</html>

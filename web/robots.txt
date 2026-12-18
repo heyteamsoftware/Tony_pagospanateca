@@ -1,0 +1,6 @@
+# Pagos Panateca es una aplicación privada del centro: no debe indexarse.
+# (Los buscadores solo leen el robots.txt de la raíz del dominio; por eso
+#  todas las páginas llevan además <meta name="robots" content="noindex"> y
+#  la cabecera X-Robots-Tag: noindex.)
+User-agent: *
+Disallow: /pagospanateca/

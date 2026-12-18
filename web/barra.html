@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Barra · Pagos Panateca</title>
+  <meta name="description" content="Pantalla de la barra de Panateca: pagos en Gallarditos en tiempo real.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F2EAD9">
+  <link rel="icon" href="assets/img/gallardito-icono.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/app.css?v=1">
+  <script src="assets/js/comun.js?v=1" defer></script>
+  <script src="assets/js/barra.js?v=1" defer></script>
+</head>
+<body class="barra">
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <img class="cabecera__logo" src="assets/img/logo-panateca.webp" width="42" height="42" alt="Panateca">
+    <div class="cabecera__titulo"><small id="quien">Barra</small>Pagos en Gallarditos</div>
+    <div class="cabecera__der">
+      <span class="estado-red" id="estado-red" role="status">Conectado</span>
+      <span class="reloj" id="reloj" aria-hidden="true"></span>
+      <button class="boton boton--suave boton--chico" type="button" id="sonido" aria-pressed="true">🔔 Sonido</button>
+      <button class="boton boton--suave boton--chico" type="button" data-salir>Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido" id="contenido">
+    <div class="barra__rejilla">
+      <section aria-labelledby="t-cola">
+        <h1 class="oculto" id="t-cola">Pagos por confirmar</h1>
+        <div class="cola" id="cola" aria-live="polite"></div>
+      </section>
+
+      <aside>
+        <section class="tarjeta" aria-labelledby="t-resumen">
+          <h2 id="t-resumen">Hoy</h2>
+          <div class="resumen-cifras">
+            <div class="cifra"><strong id="r-cobrado">0</strong><span>Gallarditos cobrados</span></div>
+            <div class="cifra"><strong id="r-euros">0 €</strong><span>Equivalen a</span></div>
+            <div class="cifra"><strong id="r-pagos">0</strong><span>Pagos confirmados</span></div>
+            <div class="cifra"><strong id="r-rechazos">0</strong><span>Rechazados / caducados</span></div>
+          </div>
+          <p class="peq gris mb0" id="r-devol" hidden></p>
+          <button class="boton boton--suave boton--bloque mt" type="button" id="ver-resumen">Ver todos los pagos del día</button>
+        </section>
+        <section class="tarjeta" aria-labelledby="t-recientes">
+          <h2 id="t-recientes">Últimos</h2>
+          <ul class="lista" id="recientes"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

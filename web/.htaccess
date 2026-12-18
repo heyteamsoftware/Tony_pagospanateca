@@ -1,0 +1,54 @@
+# Pagos Panateca · /var/www/html/pagospanateca/.htaccess
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+AddDefaultCharset utf-8
+ErrorDocument 404 /pagospanateca/404.html
+ErrorDocument 403 /pagospanateca/404.html
+
+# Carpeta de datos (fuera de la web). Es el valor por defecto; cámbialo solo si mueves los datos.
+SetEnv PG_DATA_DIR /var/lib/tony-pagospanateca
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Forzar HTTPS (en TGSERVER el puerto 80 ya redirige; esto es por si acaso).
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Código interno: nunca se sirve.
+  RewriteRule ^app(/|$) - [R=404,L]
+
+  # API: /api/<ruta> → api/index.php
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^api/(.*)$ api/index.php?r=$1 [QSA,L]
+
+  # Atajo bonito para el QR
+  RewriteRule ^qr/?$ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  <FilesMatch "\.html$">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|woff2|png|webp|svg|jpg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+# Ficheros que no deben descargarse nunca
+<FilesMatch "(^\.|\.(sqlite|sqlite-wal|sqlite-shm|ini|sql|md|log|sh|bak)$)">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>

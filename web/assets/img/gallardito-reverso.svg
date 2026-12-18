@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="t d">
+  <title id="t">Gallardito · reverso</title>
+  <desc id="d">Reverso de la moneda Gallardito: el faro y la montaña de La Isleta, el mar con un velero, el sol poniente y palmeras. Las Palmas de Gran Canaria.</desc>
+  <defs>
+    <radialGradient id="rv-cara" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#f7e3a1"/>
+      <stop offset=".35" stop-color="#e2be66"/>
+      <stop offset=".75" stop-color="#bf9440"/>
+      <stop offset="1" stop-color="#9a7430"/>
+    </radialGradient>
+    <radialGradient id="rv-campo" cx="40%" cy="35%" r="80%">
+      <stop offset="0" stop-color="#eccd7c"/>
+      <stop offset=".6" stop-color="#cfa651"/>
+      <stop offset="1" stop-color="#a98235"/>
+    </radialGradient>
+    <linearGradient id="rv-canto" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbeab0"/>
+      <stop offset=".3" stop-color="#c79a45"/>
+      <stop offset=".55" stop-color="#f1d58a"/>
+      <stop offset=".8" stop-color="#94702b"/>
+      <stop offset="1" stop-color="#6e5220"/>
+    </linearGradient>
+    <linearGradient id="rv-brillo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".45"/>
+      <stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".18"/>
+    </linearGradient>
+    <filter id="rv-relieve" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="1.1" dy="1.3" stdDeviation=".55" flood-color="#3d2a08" flood-opacity=".7"/>
+      <feDropShadow dx="-.7" dy="-.8" stdDeviation=".35" flood-color="#fff4c4" flood-opacity=".75"/>
+    </filter>
+    <filter id="rv-hundido" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="-.8" dy="-.9" stdDeviation=".4" flood-color="#3d2a08" flood-opacity=".55"/>
+      <feDropShadow dx=".8" dy=".9" stdDeviation=".35" flood-color="#fff4c4" flood-opacity=".6"/>
+    </filter>
+    <clipPath id="rv-clip"><circle cx="200" cy="200" r="121"/></clipPath>
+  </defs>
+  <circle cx="200" cy="200" r="198" fill="url(#rv-canto)"/>
+  <circle cx="200" cy="200" r="197" fill="none" stroke="#5c4417" stroke-width="1.5"/>
+  <circle cx="200" cy="200" r="187" fill="url(#rv-cara)" stroke="#7b5c22" stroke-width="1.2" filter="url(#rv-hundido)"/>
+  <g fill="#e9c770" filter="url(#rv-relieve)"><circle cx="379.00" cy="200.00" r="2.3"/><circle cx="378.32" cy="184.40" r="2.3"/><circle cx="376.28" cy="168.92" r="2.3"/><circle cx="372.90" cy="153.67" r="2.3"/><circle cx="368.20" cy="138.78" r="2.3"/><circle cx="362.23" cy="124.35" r="2.3"/><circle cx="355.02" cy="110.50" r="2.3"/><circle cx="346.63" cy="97.33" r="2.3"/><circle cx="337.12" cy="84.94" r="2.3"/><circle cx="326.57" cy="73.43" r="2.3"/><circle cx="315.06" cy="62.88" r="2.3"/><circle cx="302.67" cy="53.37" r="2.3"/><circle cx="289.50" cy="44.98" r="2.3"/><circle cx="275.65" cy="37.77" r="2.3"/><circle cx="261.22" cy="31.80" r="2.3"/><circle cx="246.33" cy="27.10" r="2.3"/><circle cx="231.08" cy="23.72" r="2.3"/><circle cx="215.60" cy="21.68" r="2.3"/><circle cx="200.00" cy="21.00" r="2.3"/><circle cx="184.40" cy="21.68" r="2.3"/><circle cx="168.92" cy="23.72" r="2.3"/><circle cx="153.67" cy="27.10" r="2.3"/><circle cx="138.78" cy="31.80" r="2.3"/><circle cx="124.35" cy="37.77" r="2.3"/><circle cx="110.50" cy="44.98" r="2.3"/><circle cx="97.33" cy="53.37" r="2.3"/><circle cx="84.94" cy="62.88" r="2.3"/><circle cx="73.43" cy="73.43" r="2.3"/><circle cx="62.88" cy="84.94" r="2.3"/><circle cx="53.37" cy="97.33" r="2.3"/><circle cx="44.98" cy="110.50" r="2.3"/><circle cx="37.77" cy="124.35" r="2.3"/><circle cx="31.80" cy="138.78" r="2.3"/><circle cx="27.10" cy="153.67" r="2.3"/><circle cx="23.72" cy="168.92" r="2.3"/><circle cx="21.68" cy="184.40" r="2.3"/><circle cx="21.00" cy="200.00" r="2.3"/><circle cx="21.68" cy="215.60" r="2.3"/><circle cx="23.72" cy="231.08" r="2.3"/><circle cx="27.10" cy="246.33" r="2.3"/><circle cx="31.80" cy="261.22" r="2.3"/><circle cx="37.77" cy="275.65" r="2.3"/><circle cx="44.98" cy="289.50" r="2.3"/><circle cx="53.37" cy="302.67" r="2.3"/><circle cx="62.88" cy="315.06" r="2.3"/><circle cx="73.43" cy="326.57" r="2.3"/><circle cx="84.94" cy="337.12" r="2.3"/><circle cx="97.33" cy="346.63" r="2.3"/><circle cx="110.50" cy="355.02" r="2.3"/><circle cx="124.35" cy="362.23" r="2.3"/><circle cx="138.78" cy="368.20" r="2.3"/><circle cx="153.67" cy="372.90" r="2.3"/><circle cx="168.92" cy="376.28" r="2.3"/><circle cx="184.40" cy="378.32" r="2.3"/><circle cx="200.00" cy="379.00" r="2.3"/><circle cx="215.60" cy="378.32" r="2.3"/><circle cx="231.08" cy="376.28" r="2.3"/><circle cx="246.33" cy="372.90" r="2.3"/><circle cx="261.22" cy="368.20" r="2.3"/><circle cx="275.65" cy="362.23" r="2.3"/><circle cx="289.50" cy="355.02" r="2.3"/><circle cx="302.67" cy="346.63" r="2.3"/><circle cx="315.06" cy="337.12" r="2.3"/><circle cx="326.57" cy="326.57" r="2.3"/><circle cx="337.12" cy="315.06" r="2.3"/><circle cx="346.63" cy="302.67" r="2.3"/><circle cx="355.02" cy="289.50" r="2.3"/><circle cx="362.23" cy="275.65" r="2.3"/><circle cx="368.20" cy="261.22" r="2.3"/><circle cx="372.90" cy="246.33" r="2.3"/><circle cx="376.28" cy="231.08" r="2.3"/><circle cx="378.32" cy="215.60" r="2.3"/></g>
+  <circle cx="200" cy="200" r="124" fill="url(#rv-campo)" stroke="#8c6a2a" stroke-width="2.2" filter="url(#rv-hundido)"/>
+  <g fill="#8c6a2a" opacity=".8"><circle cx="327.00" cy="200.00" r="1.3"/><circle cx="326.30" cy="186.72" r="1.3"/><circle cx="324.22" cy="173.60" r="1.3"/><circle cx="320.78" cy="160.75" r="1.3"/><circle cx="316.02" cy="148.34" r="1.3"/><circle cx="309.99" cy="136.50" r="1.3"/><circle cx="302.75" cy="125.35" r="1.3"/><circle cx="294.38" cy="115.02" r="1.3"/><circle cx="284.98" cy="105.62" r="1.3"/><circle cx="274.65" cy="97.25" r="1.3"/><circle cx="263.50" cy="90.01" r="1.3"/><circle cx="251.66" cy="83.98" r="1.3"/><circle cx="239.25" cy="79.22" r="1.3"/><circle cx="226.40" cy="75.78" r="1.3"/><circle cx="213.28" cy="73.70" r="1.3"/><circle cx="200.00" cy="73.00" r="1.3"/><circle cx="186.72" cy="73.70" r="1.3"/><circle cx="173.60" cy="75.78" r="1.3"/><circle cx="160.75" cy="79.22" r="1.3"/><circle cx="148.34" cy="83.98" r="1.3"/><circle cx="136.50" cy="90.01" r="1.3"/><circle cx="125.35" cy="97.25" r="1.3"/><circle cx="115.02" cy="105.62" r="1.3"/><circle cx="105.62" cy="115.02" r="1.3"/><circle cx="97.25" cy="125.35" r="1.3"/><circle cx="90.01" cy="136.50" r="1.3"/><circle cx="83.98" cy="148.34" r="1.3"/><circle cx="79.22" cy="160.75" r="1.3"/><circle cx="75.78" cy="173.60" r="1.3"/><circle cx="73.70" cy="186.72" r="1.3"/><circle cx="73.00" cy="200.00" r="1.3"/><circle cx="73.70" cy="213.28" r="1.3"/><circle cx="75.78" cy="226.40" r="1.3"/><circle cx="79.22" cy="239.25" r="1.3"/><circle cx="83.98" cy="251.66" r="1.3"/><circle cx="90.01" cy="263.50" r="1.3"/><circle cx="97.25" cy="274.65" r="1.3"/><circle cx="105.62" cy="284.98" r="1.3"/><circle cx="115.02" cy="294.38" r="1.3"/><circle cx="125.35" cy="302.75" r="1.3"/><circle cx="136.50" cy="309.99" r="1.3"/><circle cx="148.34" cy="316.02" r="1.3"/><circle cx="160.75" cy="320.78" r="1.3"/><circle cx="173.60" cy="324.22" r="1.3"/><circle cx="186.72" cy="326.30" r="1.3"/><circle cx="200.00" cy="327.00" r="1.3"/><circle cx="213.28" cy="326.30" r="1.3"/><circle cx="226.40" cy="324.22" r="1.3"/><circle cx="239.25" cy="320.78" r="1.3"/><circle cx="251.66" cy="316.02" r="1.3"/><circle cx="263.50" cy="309.99" r="1.3"/><circle cx="274.65" cy="302.75" r="1.3"/><circle cx="284.98" cy="294.38" r="1.3"/><circle cx="294.38" cy="284.98" r="1.3"/><circle cx="302.75" cy="274.65" r="1.3"/><circle cx="309.99" cy="263.50" r="1.3"/><circle cx="316.02" cy="251.66" r="1.3"/><circle cx="320.78" cy="239.25" r="1.3"/><circle cx="324.22" cy="226.40" r="1.3"/><circle cx="326.30" cy="213.28" r="1.3"/></g>
+  <g clip-path="url(#rv-clip)" stroke="#6a4d18" stroke-linecap="round" stroke-linejoin="round">
+    <!-- sol poniente -->
+    <g stroke-width="1.8" fill="none" filter="url(#rv-relieve)"><line x1="282.7" y1="166.4" x2="295.5" y2="164.1"/><line x1="280.2" y1="159.5" x2="291.4" y2="153.0"/><line x1="275.5" y1="153.9" x2="283.9" y2="144.0"/><line x1="269.2" y1="150.3" x2="273.6" y2="138.1"/><line x1="262.0" y1="149.0" x2="262.0" y2="136.0"/><line x1="254.8" y1="150.3" x2="250.4" y2="138.1"/><line x1="248.5" y1="153.9" x2="240.1" y2="144.0"/><line x1="243.8" y1="159.5" x2="232.6" y2="153.0"/><line x1="241.3" y1="166.4" x2="228.5" y2="164.1"/></g>
+    <path d="M246,182 a16,16 0 0 1 32,0z" fill="#e9c770" stroke-width="2" filter="url(#rv-relieve)"/>
+    <!-- montaña de La Isleta -->
+    <path d="M74,190 L102,150 L118,160 L146,118 L166,140 L180,136 L190,134 L210,134 L220,146 L236,176 L240,190z" fill="#e9c770" stroke-width="2.2" filter="url(#rv-relieve)"/>
+    <path d="M110,170 l14,-10 M150,140 l10,10 M176,152 l14,-8 M204,158 l12,8" stroke-width="1.4" fill="none"/>
+    <!-- faro -->
+    <g filter="url(#rv-relieve)" stroke-width="2">
+      <path d="M194,134 L196,100 h8 L206,134z" fill="#e9c770"/>
+      <path d="M195.5,112 h9 M195,122 h10" fill="none"/>
+      <rect x="194" y="90" width="12" height="10" rx="1.5" fill="#fbf0cc"/>
+      <path d="M192,90 h16 l-8,-8z" fill="#e9c770"/>
+    </g>
+    <g stroke-width="1.3" opacity=".9"><line x1="211.8" y1="96.1" x2="237.4" y2="100.6"/><line x1="212.0" y1="93.0" x2="237.9" y2="90.7"/><line x1="211.3" y1="89.9" x2="235.7" y2="81.0"/><line x1="188.7" y1="89.9" x2="164.3" y2="81.0"/><line x1="188.0" y1="93.0" x2="162.1" y2="90.7"/><line x1="188.2" y1="96.1" x2="162.6" y2="100.6"/></g>
+    <!-- acantilados y rocas -->
+    <path d="M60,196 L94,190 L120,204 L132,228 L118,250 L96,262 L60,270z" fill="#e9c770" stroke-width="2.2" filter="url(#rv-relieve)"/>
+    <path d="M86,206 l16,8 M98,226 l18,2 M84,246 l20,-6" stroke-width="1.5" fill="none"/>
+    <path d="M150,238 q8,-10 18,-2 q6,6 -2,8z" fill="#e9c770" stroke-width="1.6"/>
+    <!-- mar -->
+    <g fill="none" stroke-width="1.9" filter="url(#rv-relieve)"><path d="M170,196 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0"/><path d="M150,210 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0"/><path d="M176,224 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0"/><path d="M132,238 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0"/><path d="M160,252 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0"/><path d="M120,266 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0 q8,-5 16,0 q8,5 16,0"/></g>
+    <path d="M118,284 q30,-18 60,-4 q30,12 64,-6 q24,-10 44,0" fill="none" stroke-width="2.4" filter="url(#rv-relieve)"/>
+    <!-- velero -->
+    <g filter="url(#rv-relieve)" stroke-width="2">
+      <path d="M252,236 h40 l-6,9 h-28z" fill="#e9c770"/>
+      <path d="M272,234 V194 L292,232z" fill="#e9c770"/>
+      <path d="M268,234 V200 L252,232z" fill="#e9c770"/>
+    </g>
+    <!-- gaviotas -->
+    <g fill="none" stroke-width="1.8">
+      <path d="M236,112 q5,-5 9,0 q5,-5 9,0"/><path d="M260,124 q4,-4 7,0 q4,-4 7,0"/><path d="M222,128 q3,-3 6,0 q3,-3 6,0"/>
+    </g>
+    <!-- palmeras -->
+    <g fill="none" stroke-width="2.2" filter="url(#rv-relieve)">
+      <path d="M128,298 q-2.7,-16.2 0,-30.6" stroke-width="2.7"/><path d="M128,267.4 q-9.0,-9.0 -19.8,1.8"/><path d="M128,267.4 q-7.2,-12.6 -16.2,-5.4"/><path d="M128,267.4 q9.0,-9.0 19.8,1.8"/><path d="M128,267.4 q7.2,-12.6 16.2,-5.4"/><path d="M128,267.4 q1.8,-12.6 3.6,-16.2"/><path d="M128,267.4 q-12.6,-1.8 -18.0,9.0"/><path d="M128,267.4 q12.6,-1.8 18.0,9.0"/><path d="M148,304 q-2.0999999999999996,-12.6 0,-23.799999999999997" stroke-width="2.1"/><path d="M148,280.2 q-7.0,-7.0 -15.399999999999999,1.4"/><path d="M148,280.2 q-5.6,-9.799999999999999 -12.6,-4.199999999999999"/><path d="M148,280.2 q7.0,-7.0 15.399999999999999,1.4"/><path d="M148,280.2 q5.6,-9.799999999999999 12.6,-4.199999999999999"/><path d="M148,280.2 q1.4,-9.799999999999999 2.8,-12.6"/><path d="M148,280.2 q-9.799999999999999,-1.4 -14.0,7.0"/><path d="M148,280.2 q9.799999999999999,-1.4 14.0,7.0"/><path d="M268,298 q-2.7,-16.2 0,-30.6" stroke-width="2.7"/><path d="M268,267.4 q-9.0,-9.0 -19.8,1.8"/><path d="M268,267.4 q-7.2,-12.6 -16.2,-5.4"/><path d="M268,267.4 q9.0,-9.0 19.8,1.8"/><path d="M268,267.4 q7.2,-12.6 16.2,-5.4"/><path d="M268,267.4 q1.8,-12.6 3.6,-16.2"/><path d="M268,267.4 q-12.6,-1.8 -18.0,9.0"/><path d="M268,267.4 q12.6,-1.8 18.0,9.0"/><path d="M288,304 q-1.9500000000000002,-11.700000000000001 0,-22.1" stroke-width="2.0"/><path d="M288,281.9 q-6.5,-6.5 -14.3,1.3"/><path d="M288,281.9 q-5.2,-9.1 -11.700000000000001,-3.9000000000000004"/><path d="M288,281.9 q6.5,-6.5 14.3,1.3"/><path d="M288,281.9 q5.2,-9.1 11.700000000000001,-3.9000000000000004"/><path d="M288,281.9 q1.3,-9.1 2.6,-11.700000000000001"/><path d="M288,281.9 q-9.1,-1.3 -13.0,6.5"/><path d="M288,281.9 q9.1,-1.3 13.0,6.5"/>
+    </g>
+  </g>
+  <text x="200" y="318" font-family="Georgia, 'Times New Roman', 'Noto Serif', serif" font-size="12.5" font-weight="700" letter-spacing="1.5" fill="#6a4d18" text-anchor="middle" filter="url(#rv-relieve)">1 GALLARDITO</text>
+  <path id="rv-arriba" d="M56.77,233.07 A147,147 0 1 1 343.23,233.07" fill="none"/>
+  <text font-family="Georgia, 'Times New Roman', 'Noto Serif', serif" font-size="19" font-weight="700" letter-spacing="1.2" fill="#6a4d18" filter="url(#rv-relieve)">
+    <textPath href="#rv-arriba" startOffset="50%" text-anchor="middle">LA ISLETA · LAS PALMAS DE GRAN CANARIA</textPath>
+  </text>
+  <path id="rv-abajo" d="M47.94,261.44 A164,164 0 0 0 352.06,261.44" fill="none"/>
+  <text font-family="Georgia, 'Times New Roman', 'Noto Serif', serif" font-size="19.5" font-weight="700" letter-spacing="1.5" fill="#6a4d18" filter="url(#rv-relieve)">
+    <textPath href="#rv-abajo" startOffset="50%" text-anchor="middle">CIFP TONY GALLARDO · 0,50 €</textPath>
+  </text>
+  <g fill="#e9c770" stroke="#6a4d18" stroke-width="1" filter="url(#rv-relieve)"><polygon points="47.41,243.11 46.08,246.29 42.65,246.57 45.27,248.81 44.47,252.16 47.41,250.36 50.34,252.16 49.55,248.81 52.16,246.57 48.73,246.29"/><polygon points="352.59,243.11 351.27,246.29 347.84,246.57 350.45,248.81 349.66,252.16 352.59,250.36 355.53,252.16 354.73,248.81 357.35,246.57 353.92,246.29"/></g>
+  <circle cx="200" cy="200" r="187" fill="url(#rv-brillo)" pointer-events="none"/>
+</svg>

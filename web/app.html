@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi monedero · Pagos Panateca</title>
+  <meta name="description" content="Tu monedero de Gallarditos: consulta tu saldo y paga en la barra de Panateca.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F7F2E8">
+  <meta property="og:title" content="Pagos Panateca · Paga con Gallarditos">
+  <meta property="og:image" content="https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/assets/img/og-image.jpg">
+  <link rel="icon" href="assets/img/gallardito-icono.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/app.css?v=1">
+  <script src="assets/js/comun.js?v=1" defer></script>
+  <script src="assets/js/moneda3d.js?v=1" defer></script>
+  <script src="assets/js/app.js?v=1" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <img class="cabecera__logo" src="assets/img/logo-panateca.webp" width="42" height="42" alt="Panateca">
+    <div class="cabecera__titulo"><small>Mi monedero</small><span id="nombre">…</span></div>
+    <div class="cabecera__der">
+      <button class="boton boton--suave boton--chico" type="button" data-salir>Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido" id="contenido">
+    <section class="tarjeta saldo" aria-labelledby="t-saldo">
+      <div class="saldo__moneda"><div id="moneda"></div></div>
+      <h1 class="saldo__etiqueta" id="t-saldo">Saldo disponible</h1>
+      <p class="saldo__cifra" aria-live="polite"><span id="saldo">–</span> <small>G</small></p>
+      <p class="saldo__euros" id="saldo-euros">–</p>
+      <div class="saldo__detalle">
+        <span id="det-retenido" hidden></span>
+        <span id="det-limite"></span>
+      </div>
+    </section>
+
+    <div class="pestanas" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" id="tab-pagar" aria-controls="panel-pagar" aria-selected="true">Pagar</button>
+      <button type="button" role="tab" id="tab-historial" aria-controls="panel-historial" aria-selected="false">Movimientos</button>
+    </div>
+
+    <section class="tarjeta" id="panel-pagar" role="tabpanel" aria-labelledby="tab-pagar">
+      <h2>¿Cuánto vas a pagar?</h2>
+      <p class="peq gris">Elige los Gallarditos que te indique la barra y envíalos. La barra los confirmará al momento.</p>
+      <div class="cantidades" id="rapidas"></div>
+      <div class="contador">
+        <button type="button" id="menos" aria-label="Un Gallardito menos">−</button>
+        <label class="oculto" for="cantidad">Gallarditos a pagar</label>
+        <input id="cantidad" type="number" inputmode="numeric" min="1" step="1" value="2">
+        <button type="button" id="mas" aria-label="Un Gallardito más">+</button>
+      </div>
+      <p class="equivale" id="equivale" aria-live="polite"></p>
+      <div class="error" id="error-pago" hidden role="alert"></div>
+      <button class="boton boton--primario boton--bloque boton--grande" type="button" id="enviar">Enviar a la barra</button>
+    </section>
+
+    <section class="tarjeta" id="panel-historial" role="tabpanel" aria-labelledby="tab-historial" hidden>
+      <h2>Mis movimientos</h2>
+      <ul class="lista" id="historial"></ul>
+      <div id="no-completados"></div>
+    </section>
+
+    <p class="centro"><button class="enlace-boton" type="button" id="cambiar-pin">Cambiar mi PIN</button></p>
+  </main>
+  <footer class="pie">
+    <a href="moneda.html">La moneda</a> · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Condiciones</a>
+    <span class="pie__visitas"></span>
+  </footer>
+</body>
+</html>

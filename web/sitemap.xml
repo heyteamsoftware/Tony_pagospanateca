@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Solo páginas públicas informativas. La app no se indexa (noindex). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/entrar.html</loc><changefreq>yearly</changefreq></url>
+  <url><loc>https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/moneda.html</loc><changefreq>yearly</changefreq></url>
+  <url><loc>https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/privacidad.html</loc><changefreq>yearly</changefreq></url>
+  <url><loc>https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/terminos.html</loc><changefreq>yearly</changefreq></url>
+</urlset>
