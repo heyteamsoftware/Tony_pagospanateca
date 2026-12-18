@@ -60,5 +60,5 @@ codigo() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 echo "  portada (302 a entrar):  $(codigo "$URL_PUBLICA")"
 echo "  entrar.html (200):       $(codigo "${URL_PUBLICA}entrar.html")"
 echo "  api/public/info (200):   $(codigo "${URL_PUBLICA}api/public/info")"
-echo "  app/ protegido (404):    $(codigo "${URL_PUBLICA}app/schema.sql")"
+echo "  app/ protegido (403):    $(codigo "${URL_PUBLICA}app/schema.sql")"
 echo "Hecho."
