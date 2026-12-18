@@ -3,7 +3,7 @@
   'use strict';
   var PG = window.PG, $ = PG.$, h = PG.h;
   var version = -1, vistos = {}, primeraCarga = true, sonido = true, ocupado = {};
-  var fallos = 0, horaServidor = null, audio = null;
+  var fallos = 0, horaServidor = null, audio = null, avisoTimer = null;
   var nombresEstado = { confirmed: 'Cobrado', rejected: 'Rechazado', cancelled: 'Cancelado', expired: 'Caducado', reversed: 'Devuelto' };
 
   function pitido() {
@@ -42,7 +42,15 @@
         '<button class="boton boton--peligro boton--grande" type="button" data-accion="rechazar"' + (ocupado[p.id] ? ' disabled' : '') + '>✕ Rechazar</button>' +
         '</div></article>';
     }).join('');
-    if (nuevos) pitido();
+    if (nuevos) { pitido(); avisarLlegada(); }
+  }
+
+  /** Muestra un momento la barra de progreso de "llegando un pago nuevo". */
+  function avisarLlegada() {
+    var av = $('#aviso-llegada');
+    av.hidden = false;
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(function () { av.hidden = true; }, 1600);
   }
 
   function pintarRecientes(lista) {

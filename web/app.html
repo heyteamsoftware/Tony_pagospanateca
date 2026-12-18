@@ -38,6 +38,10 @@
         <span id="det-retenido" hidden></span>
         <span id="det-limite"></span>
       </div>
+      <div class="aviso-llegada aviso-llegada--ok" id="aviso-recarga" hidden role="status" aria-live="polite">
+        <p>Recibiendo saldo…</p>
+        <div class="barra-progreso"><div class="barra-progreso__pista"></div></div>
+      </div>
     </section>
 
     <div class="pestanas" role="tablist" aria-label="Secciones">
@@ -57,6 +61,10 @@
       </div>
       <p class="equivale" id="equivale" aria-live="polite"></p>
       <div class="error" id="error-pago" hidden role="alert"></div>
+      <div class="progreso-envio" id="progreso-envio" hidden role="status" aria-live="polite">
+        <p>Enviando a la barra…</p>
+        <div class="barra-progreso"><div class="barra-progreso__pista"></div></div>
+      </div>
       <button class="boton boton--primario boton--bloque boton--grande" type="button" id="enviar">Enviar a la barra</button>
     </section>
 

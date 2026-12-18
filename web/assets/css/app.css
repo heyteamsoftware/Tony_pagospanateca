@@ -110,6 +110,17 @@ input[aria-invalid="true"] { border-color: var(--teja); }
 .girando { width: 44px; height: 44px; border: 4px solid var(--lino); border-top-color: var(--oliva); border-radius: 50%; animation: gira 1s linear infinite; margin: .5rem auto 1rem; }
 @keyframes gira { to { transform: rotate(360deg); } }
 
+/* barra de progreso indeterminada (envío de un pago / llegada de un pago nuevo) */
+.barra-progreso { height: 8px; border-radius: 999px; background: var(--lino); overflow: hidden; position: relative; }
+.barra-progreso__pista { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 999px; background: var(--oliva); animation: avanza 1s ease-in-out infinite; }
+@keyframes avanza { 0% { left: -40%; } 60% { left: 100%; } 100% { left: 100%; } }
+.progreso-envio { margin: .6rem 0 .9rem; text-align: center; }
+.progreso-envio p { margin: 0 0 .4rem; font-weight: 600; color: var(--oliva-osc); }
+.aviso-llegada { margin-bottom: .8rem; background: var(--blanco); border: 2px solid var(--amarillo); border-radius: 14px; padding: .7rem .9rem; }
+.aviso-llegada p { margin: 0 0 .4rem; font-weight: 700; color: var(--marron); }
+.aviso-llegada--ok { border-color: var(--ok); margin: .8rem 0 0; }
+.aviso-llegada--ok .barra-progreso__pista { background: var(--ok); }
+
 /* ---------- listas de movimientos */
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista li { display: flex; align-items: center; gap: .8rem; padding: .75rem 0; border-bottom: 1px solid var(--lino-cl); }

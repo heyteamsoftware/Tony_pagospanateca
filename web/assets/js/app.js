@@ -4,9 +4,18 @@
   var PG = window.PG, $ = PG.$, h = PG.h;
   var usuario = null, cuenta = null, moneda = null;
   var MAX = 40;
-  var sondeoSaldo = null;
+  var sondeoSaldo = null, avisoRecargaTimer = null;
+
+  /** Muestra un momento la barra de "recibiendo saldo" (recarga o devolución mientras el monedero está abierto). */
+  function avisarRecarga() {
+    var av = $('#aviso-recarga');
+    av.hidden = false;
+    clearTimeout(avisoRecargaTimer);
+    avisoRecargaTimer = setTimeout(function () { av.hidden = true; }, 1600);
+  }
 
   function pintarSaldo(c) {
+    if (cuenta && c.available > cuenta.available) avisarRecarga();
     cuenta = c;
     $('#saldo').textContent = c.available;
     $('#saldo-euros').textContent = '= ' + PG.euros(c.available);
@@ -52,7 +61,9 @@
     if (cuenta && cuenta.remaining_today !== null && n > cuenta.remaining_today) { err.textContent = 'Superas tu límite diario: hoy solo puedes gastar ' + cuenta.remaining_today + ' G más.'; err.hidden = false; return; }
 
     var b = $('#enviar');
-    b.disabled = true; b.textContent = 'Enviando…';
+    var prog = $('#progreso-envio');
+    b.disabled = true; b.hidden = true; prog.hidden = false;
+    var empezo = Date.now();
     // Misma clave en los reintentos: si la red falla a mitad, no se duplica el pago.
     var clave = PG.uuid();
     var r = null, ultimoError = null;
@@ -65,7 +76,10 @@
         await new Promise(function (ok) { setTimeout(ok, 800 * (intento + 1)); });
       }
     }
-    b.disabled = false; b.textContent = 'Enviar a la barra';
+    // Se deja la barra un mínimo de tiempo visible: aunque la red vaya rápida, se nota que algo se está enviando.
+    var falta = 700 - (Date.now() - empezo);
+    if (falta > 0) await new Promise(function (ok) { setTimeout(ok, falta); });
+    b.disabled = false; b.hidden = false; prog.hidden = true;
     if (!r) {
       if (ultimoError && ultimoError.code === 'already_pending') { esperar(ultimoError.data.request_id); return; }
       err.textContent = ultimoError ? ultimoError.message : 'No se pudo enviar.'; err.hidden = false;
@@ -203,7 +217,7 @@
     // Saldo en tiempo real (por si Jefatura recarga mientras está abierto).
     sondeoSaldo = setInterval(function () {
       if (!document.hidden && !PG.$('.velo')) cargarMonedero().catch(function () {});
-    }, 15000);
+    }, 2000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarMonedero().catch(function () {}); });
   });
 })();

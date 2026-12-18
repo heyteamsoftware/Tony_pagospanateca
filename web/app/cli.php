@@ -57,6 +57,17 @@ function ask_secret(string $label): string
 $cmd = $argv[1] ?? 'ayuda';
 $dir = Config::dataDir();
 
+try {
+    ejecutar($cmd, $argv, $dir);
+} catch (PG\ApiError $e) {
+    fail($e->getMessage());
+} catch (\Throwable $e) {
+    fail(get_class($e) . ': ' . $e->getMessage());
+}
+
+/** @param array<int, string> $argv */
+function ejecutar(string $cmd, array $argv, string $dir): void
+{
 switch ($cmd) {
     case 'init':
         if (!is_dir($dir) && !mkdir($dir, 0770, true)) {
@@ -128,4 +139,5 @@ switch ($cmd) {
 
     default:
         out('Uso: php app/cli.php init | crear-admin <usuario> "<Nombre>" [correo] | crear-cafeteria <usuario> "<Nombre>" | desbloquear <usuario> | reiniciar-clave <usuario> | verificar | copia [destino]');
+}
 }
