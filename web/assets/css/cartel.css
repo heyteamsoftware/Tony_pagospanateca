@@ -6,13 +6,13 @@
 html, body { margin: 0; background: #e9e1cf; }
 body { font-family: "Montserrat", sans-serif; color: #33200F; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .cartel {
-  width: 210mm; min-height: 297mm; margin: 0 auto; padding: 20mm;
+  width: 210mm; height: 297mm; margin: 0 auto; padding: 16mm; overflow: hidden;
   background: #F7F2E8; text-align: center; border-top: 10mm solid #F4B21B;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14mm;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10mm;
 }
-.cartel__logo { width: 46mm; height: 46mm; border-radius: 50%; }
+.cartel__logo { width: 40mm; height: 40mm; border-radius: 50%; }
 .cartel__qr { background: #fff; padding: 8mm; border-radius: 8mm; border: 1.2mm solid #4A2812; }
-.cartel__qr img { width: 130mm; height: 130mm; display: block; }
-.cartel__etiqueta { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 64pt; letter-spacing: 2mm; margin: 0; color: #5C6B2E; }
+.cartel__qr img { width: 118mm; height: 118mm; display: block; }
+.cartel__etiqueta { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 48pt; line-height: 1.2; letter-spacing: 2mm; margin: 0; color: #5C6B2E; }
 .cartel__imprimir { font: 700 12pt "Montserrat", sans-serif; background: #5C6B2E; color: #fff; border: 0; border-radius: 999px; padding: 3mm 8mm; cursor: pointer; }
 @media print { html, body { background: #F7F2E8; } .cartel__imprimir { display: none; } }
