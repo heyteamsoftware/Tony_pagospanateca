@@ -32,6 +32,7 @@ final class Config
         'PIN_PEPPER'            => '',
         'COOKIE_SECURE'         => true,
         'PAYMENT_EXPIRY_MIN'    => 10,
+        'RECHARGE_EXPIRY_MIN'   => 20,
         'MAX_PAYMENT_G'         => 40,
         'MAX_RECHARGE_G'        => 400,
         'DEFAULT_DAILY_LIMIT_G' => 20,

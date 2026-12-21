@@ -95,6 +95,26 @@ return [
         return ['request' => Ledger::cancelByUser((int)$s['id'], $id)];
     }],
 
+    // -------------------------------------------- solicitudes de recarga (QR de Jefatura)
+    ['GET', 'me/recharges/pending', function () {
+        $s = Auth::require('user');
+        return ['request' => Ledger::pendingRechargeForUser((int)$s['id'])];
+    }],
+    ['POST', 'me/recharges', function () {
+        $s = Auth::require('user');
+        $in = \PG\Http::body();
+        $amount = V::amount($in, 'amount', Config::int('MAX_RECHARGE_G'));
+        return Ledger::createRechargeRequest((int)$s['id'], $amount, V::idemKey($in));
+    }],
+    ['GET', '#^me/recharges/(\d+)$#', function (int $id) {
+        $s = Auth::require('user');
+        return ['request' => Ledger::getRechargeForUser((int)$s['id'], $id), 'account' => Ledger::account((int)$s['id'])];
+    }],
+    ['POST', '#^me/recharges/(\d+)/cancel$#', function (int $id) {
+        $s = Auth::require('user');
+        return ['request' => Ledger::cancelRechargeByUser((int)$s['id'], $id)];
+    }],
+
     // ---------------------------------------------------------- cafetería
     ['GET', 'cafe/queue', function () use ($q) {
         Auth::require('cafe', 'admin');
@@ -175,6 +195,28 @@ return [
         $amount = V::amount($in, 'amount', Config::int('MAX_RECHARGE_G'), 'la recarga');
         return Ledger::recharge($id, $amount, (int)$s['id'], V::idemKey($in), V::str($in, 'note', 1, 120, 'La nota', false));
     }],
+    ['GET', 'admin/recharge-queue', function () use ($q) {
+        Auth::require('admin');
+        $v = isset($q['v']) ? (int)$q['v'] : -1;
+        Ledger::expireStaleRecharges();
+        if ($v >= 0 && $v === Ledger::rechargeQueueVersion()) {
+            return ['changed' => false, 'version' => $v, 'server_time' => Clock::now()];
+        }
+        return ['changed' => true] + Ledger::rechargeQueue();
+    }],
+    ['POST', '#^admin/recharge-requests/(\d+)/confirm$#', function (int $id) {
+        $s = Auth::require('admin');
+        $in = \PG\Http::body();
+        $amount = V::optInt($in, 'amount', 1, Config::int('MAX_RECHARGE_G'), 'El importe');
+        $note = V::str($in, 'note', 1, 120, 'La nota', false);
+        return Ledger::confirmRechargeRequest($id, (int)$s['id'], $amount, $note);
+    }],
+    ['POST', '#^admin/recharge-requests/(\d+)/reject$#', function (int $id) {
+        $s = Auth::require('admin');
+        $in = \PG\Http::body();
+        return Ledger::rejectRechargeRequest($id, (int)$s['id'], V::str($in, 'reason', 2, 120, 'El motivo', false));
+    }],
+
     ['GET', 'admin/transactions', function () use ($q) {
         Auth::require('admin');
         [$where, $p] = admin_tx_filters($q);

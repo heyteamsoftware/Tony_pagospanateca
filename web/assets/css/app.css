@@ -173,6 +173,9 @@ input[aria-invalid="true"] { border-color: var(--teja); }
 .cola-vacia img { width: 120px; opacity: .9; }
 .estado-red { font-size: .8rem; font-weight: 700; padding: .25rem .6rem; border-radius: 999px; background: #e8f0dc; color: var(--ok); }
 .estado-red--mal { background: #fbe9e2; color: var(--teja); }
+
+/* ---------- contador en una pestaña (p. ej. recargas pendientes) */
+.badge { display: inline-flex; min-width: 1.3em; height: 1.3em; padding: 0 .3em; border-radius: 999px; background: var(--teja); color: #fff; font-size: .75rem; font-weight: 700; align-items: center; justify-content: center; margin-left: .3em; }
 .reloj { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: var(--marron); }
 .resumen-cifras { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin-bottom: 1rem; }
 .cifra { background: var(--lino-cl); border-radius: 12px; padding: .7rem .8rem; }

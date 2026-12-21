@@ -22,8 +22,9 @@ Tony_PagoGallardito/
 │   ├── index.php             puerta del QR: sin sesión → entrar; con sesión → su panel
 │   ├── entrar.html           inicio de sesión y registro
 │   ├── app.html              monedero del cliente (móvil)
+│   ├── recargar.html         pedir una recarga desde el QR de Jefatura (móvil)
 │   ├── barra.html            pantalla de la cafetería en tiempo real
-│   ├── admin.html            panel de Administración
+│   ├── admin.html            panel de Administración (incluye la cola de recargas)
 │   ├── moneda.html           la moneda en 2D y 3D
 │   ├── cartel-qr.html        cartel A4 con el QR para imprimir
 │   ├── privacidad.html, terminos.html, 404.html, robots.txt, sitemap.xml, site.webmanifest
@@ -33,8 +34,8 @@ Tony_PagoGallardito/
 │   │   └── lib/  Core.php (config, BD, HTTP, validación) · Security.php (auditoría, PIN, sesiones)
 │   │             Ledger.php (pagos, recargas, reversiones) · Users.php (usuarios, copias)
 │   └── assets/  css, js, fuentes, iconos e imágenes (moneda SVG, QR, logo)
-├── tools/   generar-moneda.py · generar-qr.py · publicar.sh
-├── tests/   test_api.py (70 comprobaciones de extremo a extremo, con concurrencia)
+├── tools/   generar-moneda.py · generar-qr.py (QR de barra y de recarga) · publicar.sh
+├── tests/   test_api.py (86 comprobaciones de extremo a extremo, con concurrencia)
 ├── dev/     servidor local (router.php, servir.ps1, php-local.ini) y plantillas de imágenes
 └── docs/    este documento y la imagen de referencia de la moneda
 ```
@@ -51,6 +52,7 @@ Se leen de `/var/lib/tony-pagospanateca/config.ini` (plantilla: `web/app/config.
 | `EUR_PER_G` | 0.5 | Valor del Gallardito. |
 | `PUBLIC_URL` | https://cifptonygallardo.sargo-kanyu.ts.net/pagospanateca/ | Dirección del QR. |
 | `PAYMENT_EXPIRY_MIN` | 10 | Minutos que espera un pago en barra antes de caducar. |
+| `RECHARGE_EXPIRY_MIN` | 20 | Minutos que espera una solicitud de recarga en Jefatura antes de caducar. |
 | `MAX_PAYMENT_G` / `MAX_RECHARGE_G` | 40 / 400 | Topes por operación. |
 | `DEFAULT_DAILY_LIMIT_G` | 20 | Límite diario de las cuentas nuevas (0 = sin límite). |
 | `LOGIN_MAX_FAILS` / `LOGIN_WINDOW_MIN` / `LOCK_MIN` | 4 / 60 / 60 | Bloqueo tras 4 fallos en 1 hora, durante 1 hora. |
@@ -67,6 +69,7 @@ Definido en [`web/app/schema.sql`](../web/app/schema.sql).
 - **users**: rol (`admin` · `cafe` · `user`), estado (`pending` · `active` · `disabled`), usuario y correo únicos sin distinguir mayúsculas, nombre, grupo, `secret_hash` (Argon2id del HMAC del PIN/contraseña), `must_change_secret`, fallos y ventana de fallos, `locked_until`, `daily_limit`.
 - **accounts**: `balance`, `held` (retenido por pagos pendientes), `spent_day`/`spent_date` (gastado hoy). Restricciones `CHECK`: el saldo nunca es negativo y lo retenido nunca supera al saldo.
 - **payment_requests**: solicitudes desde el móvil, con estado (`pending` → `confirmed` | `rejected` | `cancelled` | `expired`; `reversed` si se devuelve entera), código de 3 cifras e `idempotency_key` única por usuario.
+- **recharge_requests**: solicitudes de recarga pedidas por el propio cliente desde el QR de Jefatura, mismo ciclo de estados que `payment_requests` pero sin retener saldo (no bloquean nada hasta que Jefatura confirma).
 - **transactions**: libro de movimientos **inmutable** (`recharge` +, `payment` −, `reversal` ±), con saldo resultante, quién lo hizo y a qué movimiento revierte.
 - **audit_log**: registro **inmutable y encadenado** con SHA-256 (cada fila incluye el hash de la anterior): fecha, evento, quién, a quién, importe, referencia, IP y detalles.
 - **sessions**, **login_attempts**, **visits**, **meta**.
@@ -82,6 +85,18 @@ Disparadores impiden `UPDATE` y `DELETE` en `transactions` y `audit_log`. Si alg
 5. **Confirmar**: un solo `UPDATE` comprueba en ese momento que hay saldo y retención, descuenta, suma al gasto del día, y se anota el movimiento y la auditoría. Confirmar dos veces devuelve lo mismo sin cobrar otra vez.
 6. **Rechazar / Cancelar / Caducar (10 min)**: se libera la retención; no se cobra nada.
 7. El móvil del cliente pasa a «¡Pago confirmado!» con el saldo restante.
+
+## Flujo de recarga (QR de Jefatura)
+
+Pensado para no tener que buscar al cliente: él mismo pide la recarga con el efectivo que lleva.
+
+1. En el mostrador de Jefatura hay un segundo QR, distinto del de la barra, que lleva a `recargar.html`.
+2. El cliente lo escanea con su propio móvil. Si no tiene sesión abierta, entra primero (`entrar.html?next=recargar.html`, con lista blanca para evitar *open redirect*) y vuelve automáticamente a `recargar.html`.
+3. Elige cuántos Gallarditos compra (con su equivalencia en €) y pulsa **Pedir recarga en Jefatura**. Se crea un `recharge_requests` pendiente con código de 3 cifras; a diferencia de un pago, **no retiene saldo** (no hay nada que retener todavía).
+4. Jefatura lo ve al instante en la pestaña «Recargas» de `admin.html` (sondeo cada 1,5 s, con aviso sonoro y contador en la pestaña), con el nombre ya puesto.
+5. **Confirmar** (con opción de ajustar el importe si el cliente llevaba otra cantidad): reutiliza `Ledger::recharge()` con una clave de idempotencia determinista (`solrec-<id>`), así que confirmar dos veces (doble toque) nunca abona dos veces.
+6. **Rechazar / Cancelar (el propio cliente) / Caducar (20 min)**: no se abona nada.
+7. El móvil del cliente, que sigue sondeando su solicitud, pasa solo a «¡Recarga hecha!» con el saldo nuevo, con una animación de moneda.
 
 ## API
 
@@ -100,6 +115,11 @@ Todas las rutas cuelgan de `api/`. Las escrituras exigen la cabecera `X-CSRF-Tok
 | `GET cafe/queue?v=` | cafe, admin | Cola en tiempo real. |
 | `POST cafe/payments/{id}/confirm` · `…/reject` | cafe, admin | Confirmar / rechazar (idempotentes). |
 | `GET cafe/summary?day=` | cafe, admin | Resumen de caja del día. |
+| `GET me/recharges/pending` | user | Su solicitud de recarga pendiente, si tiene una (para retomarla al recargar la página). |
+| `POST me/recharges` | user | Pedir recarga `{amount, idempotency_key}`. |
+| `GET me/recharges/{id}` · `POST me/recharges/{id}/cancel` | user | Estado / cancelar. |
+| `GET admin/recharge-queue?v=` | admin | Cola de recargas en tiempo real. |
+| `POST admin/recharge-requests/{id}/confirm` · `…/reject` | admin | Confirmar (con importe opcional distinto) / rechazar (idempotentes). |
 | `GET admin/stats` | admin | Cifras generales. |
 | `GET/POST admin/users` · `GET/PATCH admin/users/{id}` | admin | Buscar, crear, ver y editar (datos, estado, límite diario). |
 | `POST admin/users/{id}/reset-secret` · `…/unlock` · `…/recharge` | admin | Reiniciar PIN, desbloquear, recargar `{amount, idempotency_key, note}`. |

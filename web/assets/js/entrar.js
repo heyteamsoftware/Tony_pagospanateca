@@ -4,6 +4,10 @@
   var PG = window.PG, $ = PG.$;
   var t0 = Date.now();
   var modoPersonal = false;
+  // Si el QR venía de una pantalla concreta (p. ej. «recargar.html»), se vuelve allí tras entrar.
+  var NEXT_OK = ['recargar.html'];
+  var next = new URLSearchParams(location.search).get('next');
+  var destino = NEXT_OK.indexOf(next) !== -1 ? next : './';
 
   function pestana(cual) {
     var entrar = cual === 'entrar';
@@ -26,7 +30,7 @@
     // Si ya hay sesión, directo a su panel (el QR lleva aquí si no la hay).
     try {
       var me = await PG.api('GET', 'auth/me', undefined, { sinRedirigir: true });
-      if (me.user) { location.replace('./'); return; }
+      if (me.user) { location.replace(destino); return; }
     } catch (e) { /* sin sesión */ }
 
     PG.pie().then(function (info) {
@@ -67,7 +71,7 @@
       b.disabled = true; b.textContent = 'Entrando…';
       try {
         await PG.api('POST', 'auth/login', { login: login, secret: secreto });
-        location.replace('./');
+        location.replace(destino);
       } catch (ex) {
         mostrarError(err, ex.message);
         $('#secreto').value = '';

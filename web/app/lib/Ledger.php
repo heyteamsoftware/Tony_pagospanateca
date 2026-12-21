@@ -334,6 +334,221 @@ final class Ledger
     }
 
     // ------------------------------------------------------------------
+    //  Solicitudes de recarga: el cliente escanea el QR de Jefatura y
+    //  pide cuántos Gallarditos compra con el efectivo que lleva. Queda
+    //  a la vista de Jefatura al instante, ya con su nombre puesto.
+    //  No mueve dinero hasta que Jefatura la confirma (eso crea el
+    //  movimiento «recharge» de verdad, con su propia idempotencia).
+    // ------------------------------------------------------------------
+    private static function bumpRechargeQueue(): void
+    {
+        DB::run("INSERT INTO meta (k, v) VALUES ('recharge_queue_version', '1')
+                 ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1");
+    }
+
+    public static function rechargeQueueVersion(): int
+    {
+        return (int)(DB::meta('recharge_queue_version') ?? 0);
+    }
+
+    private static function loadRechargeRequest(int $id): ?array
+    {
+        return DB::one(
+            'SELECT r.*, u.full_name, u.username, u.group_name FROM recharge_requests r JOIN users u ON u.id = r.user_id WHERE r.id = ?',
+            [$id]
+        );
+    }
+
+    public static function rechargeRequestView(array $r): array
+    {
+        return [
+            'id'            => (int)$r['id'],
+            'user_id'       => (int)$r['user_id'],
+            'full_name'     => $r['full_name'] ?? null,
+            'username'      => $r['username'] ?? null,
+            'group_name'    => $r['group_name'] ?? null,
+            'amount'        => (int)$r['amount'],
+            'status'        => $r['status'],
+            'code'          => $r['code'],
+            'created_at'    => $r['created_at'],
+            'resolved_at'   => $r['resolved_at'],
+            'reject_reason' => $r['reject_reason'],
+            'tx_id'         => $r['tx_id'] === null ? null : (int)$r['tx_id'],
+        ];
+    }
+
+    /** Caduca las solicitudes de recarga pendientes demasiado antiguas (no movían dinero: solo se cierran). */
+    public static function expireStaleRecharges(): int
+    {
+        $limit = Clock::now(-60 * Config::int('RECHARGE_EXPIRY_MIN'));
+        return DB::tx(function () use ($limit): int {
+            $rows = DB::all("SELECT id, user_id, amount FROM recharge_requests WHERE status = 'pending' AND created_at < ?", [$limit]);
+            foreach ($rows as $r) {
+                $n = DB::run("UPDATE recharge_requests SET status = 'expired', resolved_at = ? WHERE id = ? AND status = 'pending'", [Clock::now(), $r['id']]);
+                if ($n === 1) {
+                    Audit::log('recharge_request_expired', [
+                        'subject' => (int)$r['user_id'], 'amount' => (int)$r['amount'],
+                        'ref_type' => 'recharge_request', 'ref_id' => (int)$r['id'],
+                    ]);
+                    self::bumpRechargeQueue();
+                }
+            }
+            return count($rows);
+        });
+    }
+
+    public static function createRechargeRequest(int $userId, int $amount, string $key): array
+    {
+        self::expireStaleRecharges();
+        return DB::tx(function () use ($userId, $amount, $key): array {
+            $prev = DB::one('SELECT id FROM recharge_requests WHERE user_id = ? AND idempotency_key = ?', [$userId, $key]);
+            if ($prev) {
+                return ['request' => self::rechargeRequestView(self::loadRechargeRequest((int)$prev['id'])), 'replayed' => true];
+            }
+            $pending = DB::one("SELECT id FROM recharge_requests WHERE user_id = ? AND status = 'pending'", [$userId]);
+            if ($pending) {
+                throw new ApiError(409, 'Ya tienes una solicitud de recarga esperando en Jefatura. Espera a que la atiendan o cancélala.', 'already_pending', ['request_id' => (int)$pending['id']]);
+            }
+            $code = (string)random_int(100, 999);
+            $now = Clock::now();
+            $id = DB::insert(
+                "INSERT INTO recharge_requests (user_id, amount, status, code, idempotency_key, created_at, created_day)
+                 VALUES (?, ?, 'pending', ?, ?, ?, ?)",
+                [$userId, $amount, $code, $key, $now, Clock::today()]
+            );
+            Audit::log('recharge_requested', [
+                'actor' => $userId, 'subject' => $userId, 'amount' => $amount,
+                'ref_type' => 'recharge_request', 'ref_id' => $id,
+            ]);
+            self::bumpRechargeQueue();
+            return ['request' => self::rechargeRequestView(self::loadRechargeRequest($id)), 'replayed' => false];
+        });
+    }
+
+    public static function cancelRechargeByUser(int $userId, int $reqId): array
+    {
+        return DB::tx(function () use ($userId, $reqId): array {
+            $r = DB::one('SELECT * FROM recharge_requests WHERE id = ? AND user_id = ?', [$reqId, $userId]);
+            if (!$r) {
+                throw new ApiError(404, 'No se encuentra esa solicitud.', 'not_found');
+            }
+            if ($r['status'] === 'pending') {
+                $n = DB::run("UPDATE recharge_requests SET status = 'cancelled', resolved_at = ? WHERE id = ? AND status = 'pending'", [Clock::now(), $reqId]);
+                if ($n === 1) {
+                    Audit::log('recharge_request_cancelled', ['actor' => $userId, 'subject' => $userId, 'ref_type' => 'recharge_request', 'ref_id' => $reqId]);
+                    self::bumpRechargeQueue();
+                }
+            } elseif ($r['status'] !== 'cancelled') {
+                throw new ApiError(409, 'Esa solicitud ya no se puede cancelar (estado: ' . self::statusLabel($r['status']) . ').', 'not_pending');
+            }
+            return self::rechargeRequestView(self::loadRechargeRequest($reqId));
+        });
+    }
+
+    public static function getRechargeForUser(int $userId, int $reqId): array
+    {
+        self::expireStaleRecharges();
+        $r = self::loadRechargeRequest($reqId);
+        if (!$r || (int)$r['user_id'] !== $userId) {
+            throw new ApiError(404, 'No se encuentra esa solicitud.', 'not_found');
+        }
+        return self::rechargeRequestView($r);
+    }
+
+    public static function pendingRechargeForUser(int $userId): ?array
+    {
+        self::expireStaleRecharges();
+        $r = DB::one("SELECT id FROM recharge_requests WHERE user_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1", [$userId]);
+        return $r ? self::rechargeRequestView(self::loadRechargeRequest((int)$r['id'])) : null;
+    }
+
+    /** Cola de Jefatura: solicitudes de recarga pendientes + últimas resueltas de hoy. */
+    public static function rechargeQueue(): array
+    {
+        self::expireStaleRecharges();
+        $sel = 'SELECT r.*, u.full_name, u.username, u.group_name FROM recharge_requests r JOIN users u ON u.id = r.user_id';
+        $pending = DB::all("$sel WHERE r.status = 'pending' ORDER BY r.id ASC");
+        $recent = DB::all("$sel WHERE r.status <> 'pending' AND r.created_day = ? ORDER BY COALESCE(r.resolved_at, r.created_at) DESC, r.id DESC LIMIT 15", [Clock::today()]);
+        return [
+            'version'     => self::rechargeQueueVersion(),
+            'server_time' => Clock::now(),
+            'pending'     => array_map([self::class, 'rechargeRequestView'], $pending),
+            'recent'      => array_map([self::class, 'rechargeRequestView'], $recent),
+        ];
+    }
+
+    public static function rejectRechargeRequest(int $reqId, int $adminId, ?string $reason): array
+    {
+        self::expireStaleRecharges();
+        return DB::tx(function () use ($reqId, $adminId, $reason): array {
+            $r = self::loadRechargeRequest($reqId);
+            if (!$r) {
+                throw new ApiError(404, 'No se encuentra esa solicitud.', 'not_found');
+            }
+            if ($r['status'] === 'rejected') {
+                return ['request' => self::rechargeRequestView($r), 'replayed' => true];
+            }
+            if ($r['status'] !== 'pending') {
+                throw new ApiError(409, 'Esta solicitud ya está ' . self::statusLabel($r['status']) . '.', 'not_pending', ['status' => $r['status']]);
+            }
+            $n = DB::run(
+                "UPDATE recharge_requests SET status = 'rejected', resolved_at = ?, resolved_by = ?, reject_reason = ? WHERE id = ? AND status = 'pending'",
+                [Clock::now(), $adminId, $reason, $reqId]
+            );
+            if ($n !== 1) {
+                throw new ApiError(409, 'La solicitud cambió mientras se rechazaba. Inténtalo de nuevo.', 'conflict');
+            }
+            Audit::log('recharge_request_rejected', [
+                'actor' => $adminId, 'subject' => (int)$r['user_id'], 'amount' => (int)$r['amount'],
+                'ref_type' => 'recharge_request', 'ref_id' => $reqId,
+                'details' => $reason ? ['motivo' => $reason] : null,
+            ]);
+            self::bumpRechargeQueue();
+            return ['request' => self::rechargeRequestView(self::loadRechargeRequest($reqId)), 'replayed' => false];
+        });
+    }
+
+    /**
+     * Confirma una solicitud de recarga: aplica la recarga real (un
+     * movimiento en «transactions», con su propia clave de idempotencia
+     * ligada a la solicitud) y deja la solicitud enlazada a ese
+     * movimiento. Jefatura puede ajustar el importe antes de confirmar
+     * (p. ej. si el efectivo recibido no coincidía con lo pedido).
+     */
+    public static function confirmRechargeRequest(int $reqId, int $adminId, ?int $overrideAmount, ?string $note): array
+    {
+        self::expireStaleRecharges();
+        return DB::tx(function () use ($reqId, $adminId, $overrideAmount, $note): array {
+            $r = self::loadRechargeRequest($reqId);
+            if (!$r) {
+                throw new ApiError(404, 'No se encuentra esa solicitud.', 'not_found');
+            }
+            if ($r['status'] === 'confirmed') {
+                return ['request' => self::rechargeRequestView($r), 'account' => self::account((int)$r['user_id']), 'replayed' => true];
+            }
+            if ($r['status'] !== 'pending') {
+                throw new ApiError(409, 'Esta solicitud ya está ' . self::statusLabel($r['status']) . '.', 'not_pending', ['status' => $r['status']]);
+            }
+            $amount = $overrideAmount ?? (int)$r['amount'];
+            $max = Config::int('MAX_RECHARGE_G');
+            if ($amount < 1 || $amount > $max) {
+                throw new ApiError(422, "El máximo por recarga es de $max Gallarditos.", 'validation');
+            }
+            // Clave propia y determinista: aunque Jefatura confirme dos veces (doble toque, reintento), no se recarga dos veces.
+            $res = self::recharge((int)$r['user_id'], $amount, $adminId, 'solrec-' . $reqId, $note);
+            $n = DB::run(
+                "UPDATE recharge_requests SET status = 'confirmed', resolved_at = ?, resolved_by = ?, tx_id = ? WHERE id = ? AND status = 'pending'",
+                [Clock::now(), $adminId, $res['tx']['id'], $reqId]
+            );
+            if ($n !== 1 && !$res['replayed']) {
+                throw new ApiError(409, 'La solicitud cambió mientras se confirmaba. Inténtalo de nuevo.', 'conflict');
+            }
+            self::bumpRechargeQueue();
+            return ['request' => self::rechargeRequestView(self::loadRechargeRequest($reqId)), 'account' => $res['account'], 'replayed' => false];
+        });
+    }
+
+    // ------------------------------------------------------------------
     //  Administración: recargas y reversiones
     // ------------------------------------------------------------------
     public static function recharge(int $userId, int $amount, int $adminId, string $key, ?string $note): array

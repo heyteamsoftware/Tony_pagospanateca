@@ -26,6 +26,7 @@
   </header>
   <nav class="admin-nav" role="tablist" aria-label="Secciones de administración">
     <button type="button" role="tab" data-sec="resumen" aria-selected="true">Resumen</button>
+    <button type="button" role="tab" data-sec="recargas" aria-selected="false">Recargas <span class="badge" id="recargas-badge" hidden>0</span></button>
     <button type="button" role="tab" data-sec="usuarios" aria-selected="false">Usuarios</button>
     <button type="button" role="tab" data-sec="movimientos" aria-selected="false">Movimientos</button>
     <button type="button" role="tab" data-sec="solicitudes" aria-selected="false">Pagos del día</button>
@@ -52,6 +53,18 @@
           <div id="bloqueadas"></div>
         </section>
       </div>
+    </section>
+
+    <!-- RECARGAS -->
+    <section data-panel="recargas" hidden aria-label="Solicitudes de recarga">
+      <p class="peq gris">El cliente escanea el QR de recarga, pide cuántos Gallarditos compra con el efectivo que lleva y aparece aquí al instante, con su nombre ya puesto.</p>
+      <div class="aviso-llegada" id="recargas-aviso" hidden role="status" aria-live="polite">
+        <p>Llegando una solicitud nueva…</p>
+        <div class="barra-progreso"><div class="barra-progreso__pista"></div></div>
+      </div>
+      <div class="cola" id="recargas-cola"></div>
+      <h3 class="mt">Últimas</h3>
+      <ul class="lista" id="recargas-recientes"></ul>
     </section>
 
     <!-- USUARIOS -->
@@ -99,7 +112,7 @@
     </section>
 
     <!-- QR -->
-    <section data-panel="qr" hidden aria-label="QR de la cafetería">
+    <section data-panel="qr" hidden aria-label="Códigos QR">
       <div class="tarjeta qr-caja">
         <h2>QR estático de la cafetería</h2>
         <p>Imprímelo y ponlo en la barra. Lleva a <strong id="qr-url"></strong>: si el cliente no ha entrado le pide usuario y PIN; si ya entró, abre directamente su pantalla de pago.</p>
@@ -108,6 +121,15 @@
           <a class="boton boton--primario" href="cartel-qr.html" target="_blank" rel="noopener">Abrir cartel para imprimir</a>
           <a class="boton boton--suave" href="assets/img/qr-pagospanateca.svg" download>Descargar QR (SVG)</a>
           <a class="boton boton--suave" href="assets/img/qr-pagospanateca.png" download>Descargar QR (PNG)</a>
+        </div>
+      </div>
+      <div class="tarjeta qr-caja mt">
+        <h2>QR de recarga (en tu mesa de Jefatura)</h2>
+        <p>El cliente lo escanea con su propio móvil, ya con su sesión abierta, y le aparece directamente «¿Cuánto vas a recargar?»: no hace falta buscarlo en Usuarios.</p>
+        <img src="assets/img/qr-recargar.svg" width="260" height="260" alt="Código QR para pedir una recarga de Gallarditos">
+        <div class="botonera mt">
+          <a class="boton boton--suave" href="assets/img/qr-recargar.svg" download>Descargar QR (SVG)</a>
+          <a class="boton boton--suave" href="assets/img/qr-recargar.png" download>Descargar QR (PNG)</a>
         </div>
       </div>
     </section>

@@ -3,6 +3,8 @@
   'use strict';
   var csrf = null;
   var EUR_POR_G = 0.5;
+  // Páginas a las que, además del panel del rol, puede devolver «entrar.html?next=».
+  var NEXT_OK = ['recargar.html'];
 
   /** Escapa texto para insertarlo en HTML. */
   function h(v) {
@@ -50,7 +52,12 @@
   /** Carga la sesión; si el rol no encaja, manda a la pantalla correcta. */
   async function sesion(rolEsperado) {
     var r = await api('GET', 'auth/me');
-    if (!r.user) { location.replace('entrar.html'); return new Promise(function () {}); }
+    if (!r.user) {
+      var pagina = location.pathname.split('/').pop();
+      var next = NEXT_OK.indexOf(pagina) !== -1 ? '?next=' + encodeURIComponent(pagina) : '';
+      location.replace('entrar.html' + next);
+      return new Promise(function () {});
+    }
     csrf = r.csrf;
     if (rolEsperado && rolEsperado.indexOf(r.user.role) === -1) {
       location.replace({ user: 'app.html', cafe: 'barra.html', admin: 'admin.html' }[r.user.role] || 'entrar.html');
@@ -62,6 +69,23 @@
   async function salir() {
     try { await api('POST', 'auth/logout', {}); } catch (e) { /* da igual */ }
     location.replace('entrar.html');
+  }
+
+  /** Doble pitido de aviso (WebAudio, sin ficheros). Se usa en la barra y en las recargas de Jefatura. */
+  var audioPitido = null;
+  function pitido() {
+    try {
+      audioPitido = audioPitido || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.16].forEach(function (t, i) {
+        var o = audioPitido.createOscillator(), g = audioPitido.createGain();
+        o.frequency.value = i ? 1046 : 784; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, audioPitido.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.25, audioPitido.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioPitido.currentTime + t + 0.14);
+        o.connect(g); g.connect(audioPitido.destination);
+        o.start(audioPitido.currentTime + t); o.stop(audioPitido.currentTime + t + 0.15);
+      });
+    } catch (e) { /* sin audio */ }
   }
 
   function uuid() {
@@ -210,7 +234,7 @@
 
   window.PG = {
     h: h, $: $, $$: $$, api: api, sesion: sesion, salir: salir, uuid: uuid, euros: euros, g: g, gTexto: gTexto,
-    fecha: fecha, haceCuanto: haceCuanto, hoyLocal: hoyLocal, tostada: tostada, dialogo: dialogo,
+    fecha: fecha, haceCuanto: haceCuanto, hoyLocal: hoyLocal, tostada: tostada, dialogo: dialogo, pitido: pitido,
     cambiarSecreto: cambiarSecreto, confirmar: confirmar, avisoCookies: avisoCookies, pie: pie, alObligarCambio: null
   };
 

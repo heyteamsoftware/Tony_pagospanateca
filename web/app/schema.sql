@@ -98,6 +98,32 @@ CREATE INDEX IF NOT EXISTS ix_pr_status ON payment_requests (status, id);
 CREATE INDEX IF NOT EXISTS ix_pr_user   ON payment_requests (user_id, id);
 CREATE INDEX IF NOT EXISTS ix_pr_day    ON payment_requests (created_day, status);
 
+-- Solicitudes de recarga: el cliente escanea el QR de Jefatura (con su
+-- sesión ya abierta), pide cuántos Gallarditos compra con el efectivo
+-- que lleva, y queda a la vista de Jefatura al instante, con su nombre
+-- ya puesto: no hace falta buscarlo. Confirmarla aplica la recarga real
+-- (un movimiento en «transactions», ver Ledger::confirmRecharge);
+-- rechazarla, cancelarla o que caduque no mueve dinero.
+CREATE TABLE IF NOT EXISTS recharge_requests (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id         INTEGER NOT NULL REFERENCES users(id),
+  amount          INTEGER NOT NULL CHECK (amount > 0),
+  status          TEXT    NOT NULL
+                  CHECK (status IN ('pending','confirmed','rejected','cancelled','expired')),
+  code            TEXT    NOT NULL,                 -- 3 cifras para cotejar en Jefatura
+  idempotency_key TEXT    NOT NULL,
+  created_at      TEXT    NOT NULL,
+  created_day     TEXT    NOT NULL,
+  resolved_at     TEXT,
+  resolved_by     INTEGER REFERENCES users(id),
+  reject_reason   TEXT,
+  tx_id           INTEGER REFERENCES transactions(id),
+  UNIQUE (user_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS ix_rr_status ON recharge_requests (status, id);
+CREATE INDEX IF NOT EXISTS ix_rr_user   ON recharge_requests (user_id, id);
+CREATE INDEX IF NOT EXISTS ix_rr_day    ON recharge_requests (created_day, status);
+
 -- Registro de auditoría encadenado: cada fila guarda el hash SHA-256 de
 -- la anterior, así que cualquier manipulación rompe la cadena.
 -- INMUTABLE (ver disparadores).

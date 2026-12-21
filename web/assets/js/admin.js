@@ -3,6 +3,7 @@
   'use strict';
   var PG = window.PG, $ = PG.$, $$ = PG.$$, h = PG.h;
   var yo = null, stats = null, fichaActual = null;
+  var rVersion = -1, rVistos = {}, rPrimeraCarga = true, rAvisoTimer = null, rOcupado = {};
   var ROLES = { user: 'Cliente', cafe: 'Cafetería', admin: 'Administración' };
   var ESTADOS = { active: 'Activo', pending: 'Pendiente', disabled: 'Desactivado' };
   var TIPOS = { recharge: 'Recarga', payment: 'Pago', reversal: 'Reversión' };
@@ -11,7 +12,9 @@
     user_created: 'Usuario creado', user_registered: 'Registro desde el QR', user_updated: 'Datos modificados', user_activated: 'Cuenta activada',
     limit_changed: 'Límite diario cambiado', secret_reset: 'PIN/contraseña reiniciado', secret_changed: 'PIN/contraseña cambiado',
     recharge: 'Recarga', payment_requested: 'Pago enviado', payment_confirmed: 'Pago confirmado', payment_rejected: 'Pago rechazado',
-    payment_cancelled: 'Pago cancelado', payment_expired: 'Pago caducado', reversal: 'Reversión / devolución', integrity_check: 'Comprobación de integridad'
+    payment_cancelled: 'Pago cancelado', payment_expired: 'Pago caducado', reversal: 'Reversión / devolución', integrity_check: 'Comprobación de integridad',
+    recharge_requested: 'Recarga pedida por QR', recharge_request_rejected: 'Recarga rechazada', recharge_request_cancelled: 'Recarga cancelada',
+    recharge_request_expired: 'Recarga caducada'
   };
   var ESTADOS_PAGO = { pending: 'Pendiente', confirmed: 'Confirmado', rejected: 'Rechazado', cancelled: 'Cancelado', expired: 'Caducado', reversed: 'Devuelto' };
 
@@ -313,6 +316,141 @@
     } catch (e) { err(e); }
   }
 
+  // ------------------------------------------------------------ recargas (QR de Jefatura, en vivo)
+  function pintarRecargasCola(pendientes) {
+    var cola = $('#recargas-cola');
+    var badge = $('#recargas-badge');
+    badge.textContent = String(pendientes.length);
+    badge.hidden = !pendientes.length;
+    if (!pendientes.length) {
+      cola.innerHTML = '<div class="cola-vacia"><img src="assets/img/gallardito-anverso.svg" width="120" height="120" alt="">' +
+        '<h2>Sin solicitudes pendientes</h2><p class="mb0">Cuando alguien escanee el QR de recarga, aparecerá aquí al instante.</p></div>';
+      return;
+    }
+    var nuevos = false;
+    cola.innerHTML = pendientes.map(function (p) {
+      if (!rVistos[p.id]) { rVistos[p.id] = true; if (!rPrimeraCarga) nuevos = true; }
+      return '<article class="solicitud" data-id="' + p.id + '" aria-label="Recarga de ' + h(p.full_name) + '">' +
+        '<div class="solicitud__nombre">' + h(p.full_name) + '</div>' +
+        '<div class="solicitud__grupo">' + h(p.group_name || p.username) + '</div>' +
+        '<div class="solicitud__cifra"><strong>' + p.amount + ' G</strong><span>' + PG.euros(p.amount) + '</span></div>' +
+        '<div class="solicitud__meta"><span>Código <span class="solicitud__codigo">' + h(p.code) + '</span></span><span class="hace-r" data-creado="' + h(p.created_at) + '"></span></div>' +
+        '<p class="peq mb0"><button class="enlace-boton" type="button" data-accion="ajustar"' + (rOcupado[p.id] ? ' disabled' : '') + '>¿Importe distinto? Ajustar antes de confirmar</button></p>' +
+        '<div class="solicitud__botones">' +
+        '<button class="boton boton--primario boton--grande" type="button" data-accion="confirmar"' + (rOcupado[p.id] ? ' disabled' : '') + '>✓ Confirmar</button>' +
+        '<button class="boton boton--peligro boton--grande" type="button" data-accion="rechazar"' + (rOcupado[p.id] ? ' disabled' : '') + '>✕ Rechazar</button>' +
+        '</div></article>';
+    }).join('');
+    if (nuevos) { PG.pitido(); avisarLlegadaRecarga(); }
+  }
+
+  function avisarLlegadaRecarga() {
+    var av = $('#recargas-aviso');
+    av.hidden = false;
+    clearTimeout(rAvisoTimer);
+    rAvisoTimer = setTimeout(function () { av.hidden = true; }, 1600);
+  }
+
+  function pintarRecargasRecientes(lista) {
+    var nombresEstado = { confirmed: 'Confirmada', rejected: 'Rechazada', cancelled: 'Cancelada', expired: 'Caducada' };
+    $('#recargas-recientes').innerHTML = lista.length ? lista.slice(0, 10).map(function (p) {
+      var ok = p.status === 'confirmed';
+      return '<li><span class="lista__icono ' + (ok ? 'lista__icono--recarga' : 'lista__icono--pago') + '" aria-hidden="true">' + (ok ? '✓' : '✕') + '</span>' +
+        '<span class="lista__texto"><strong>' + h(p.full_name) + '</strong><small>' + h(PG.fecha(p.resolved_at || p.created_at, true)) + ' · <span class="etiqueta-estado e-' + h(p.status) + '">' + h(nombresEstado[p.status] || p.status) + '</span></small></span>' +
+        '<span class="lista__importe">' + p.amount + ' G</span></li>';
+    }).join('') : '<li class="vacio">Todavía nada hoy.</li>';
+  }
+
+  async function sondearRecargas() {
+    try {
+      var r = await PG.api('GET', 'admin/recharge-queue?v=' + rVersion, undefined, { timeout: 8000 });
+      var hs = Date.now();
+      $$('#recargas-cola .hace-r').forEach(function (el) { el.textContent = PG.haceCuanto(el.dataset.creado, r.server_time || null); });
+      if (r.changed) {
+        rVersion = r.version;
+        pintarRecargasCola(r.pending);
+        pintarRecargasRecientes(r.recent);
+        rPrimeraCarga = false;
+      }
+    } catch (e) { /* se reintenta solo */ }
+    setTimeout(sondearRecargas, document.hidden ? 5000 : 1500);
+  }
+
+  function pedirMotivoRecarga(nombre) {
+    return new Promise(function (ok) {
+      var d = PG.dialogo('<h2>Rechazar la recarga de ' + h(nombre) + '</h2>' +
+        '<p>No se le aplicará ningún saldo.</p>' +
+        '<div class="botonera">' +
+        ['No es la persona', 'Importe equivocado', 'Se ha arrepentido'].map(function (m) {
+          return '<button class="boton boton--suave boton--chico" type="button" data-motivo="' + h(m) + '">' + h(m) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="botonera mt"><button class="boton boton--peligro" type="button" data-motivo="">Rechazar sin motivo</button>' +
+        '<button class="boton boton--suave" type="button" data-cerrar>Volver</button></div>');
+      var resuelto = false;
+      $$('[data-motivo]', d.caja).forEach(function (b) {
+        b.addEventListener('click', function () { resuelto = true; d.cerrar(); ok(b.dataset.motivo); });
+      });
+      new MutationObserver(function (m, obs) {
+        if (!document.body.contains(d.velo)) { obs.disconnect(); if (!resuelto) ok(false); }
+      }).observe(document.body, { childList: true });
+    });
+  }
+
+  function ajustarImporteRecarga(id, actual, nombre) {
+    var d = PG.dialogo('<h2>Ajustar antes de confirmar</h2><p>' + h(nombre) + ' pidió ' + actual + ' G.</p>' +
+      '<div class="error" hidden></div><form novalidate>' +
+      '<div class="campo"><label for="aj-g">Gallarditos a aplicar</label><input id="aj-g" type="number" inputmode="numeric" min="1" step="1" value="' + actual + '" required></div>' +
+      '<div class="campo"><label for="aj-nota">Nota (opcional)</label><input id="aj-nota" maxlength="120" placeholder="p. ej. solo traía 15 €"></div>' +
+      '<p class="equivale" id="aj-eq"></p>' +
+      '<button class="boton boton--primario boton--bloque" type="submit">Confirmar con este importe</button>' +
+      '<button class="boton boton--suave boton--bloque mt" type="button" data-cerrar>Cancelar</button></form>', { izq: true });
+    var g = $('#aj-g', d.caja), eq = $('#aj-eq', d.caja), x = $('.error', d.caja);
+    function eqTexto() { var n = parseInt(g.value, 10) || 0; eq.textContent = n ? PG.gTexto(n) + ' = ' + PG.euros(n) : ''; }
+    eqTexto();
+    g.addEventListener('input', eqTexto);
+    $('form', d.caja).addEventListener('submit', async function (e) {
+      e.preventDefault();
+      x.hidden = true;
+      var n = parseInt(g.value, 10);
+      if (!(n >= 1)) { x.textContent = 'Indica un importe válido.'; x.hidden = false; return; }
+      var b = this.querySelector('[type=submit]');
+      b.disabled = true;
+      try {
+        await PG.api('POST', 'admin/recharge-requests/' + id + '/confirm', { amount: n, note: $('#aj-nota', d.caja).value.trim() || undefined });
+        d.cerrar();
+        PG.tostada('Recarga confirmada: +' + n + ' G para ' + nombre + '.', 'ok', 6000);
+        rVersion = -1;
+      } catch (ex) { x.textContent = ex.message; x.hidden = false; b.disabled = false; }
+    });
+  }
+
+  async function accionRecarga(id, cual, boton) {
+    var tarjeta = boton.closest('.solicitud');
+    var nombre = tarjeta.querySelector('.solicitud__nombre').textContent;
+    if (cual === 'ajustar') {
+      var g = tarjeta.querySelector('.solicitud__cifra strong').textContent;
+      ajustarImporteRecarga(id, parseInt(g, 10) || 0, nombre);
+      return;
+    }
+    var motivo = null;
+    if (cual === 'rechazar') {
+      motivo = await pedirMotivoRecarga(nombre);
+      if (motivo === false) return;
+    }
+    rOcupado[id] = true;
+    $$('button', tarjeta).forEach(function (b) { b.disabled = true; });
+    try {
+      var ruta = 'admin/recharge-requests/' + id + '/' + (cual === 'confirmar' ? 'confirm' : 'reject');
+      await PG.api('POST', ruta, cual === 'rechazar' ? { reason: motivo || undefined } : {});
+      PG.tostada((cual === 'confirmar' ? 'Recarga confirmada: ' : 'Rechazada: ') + nombre, cual === 'confirmar' ? 'ok' : undefined, 3000);
+    } catch (e) {
+      err(e);
+    } finally {
+      delete rOcupado[id];
+      rVersion = -1;
+    }
+  }
+
   // ------------------------------------------------------------ solicitudes del día
   async function cargarSolicitudes() {
     if (!$('#s-dia').value) $('#s-dia').value = PG.hoyLocal();
@@ -357,6 +495,11 @@
     $('#a-evento').innerHTML += Object.keys(EVENTOS).map(function (k) { return '<option value="' + k + '">' + h(EVENTOS[k]) + '</option>'; }).join('');
     $$('.admin-nav [role=tab]').forEach(function (b) { b.addEventListener('click', function () { seccion(b.dataset.sec); }); });
     $('#comprobar').addEventListener('click', comprobarIntegridad);
+    $('#recargas-cola').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-accion]');
+      if (!b || b.disabled) return;
+      accionRecarga(+b.closest('.solicitud').dataset.id, b.dataset.accion, b);
+    });
     $('#mi-clave').addEventListener('click', function () { PG.cambiarSecreto(yo, false); });
     $('#nuevo-usuario').addEventListener('click', nuevoUsuario);
     ['#u-q'].forEach(function (s) { $(s).addEventListener('input', debounce(cargarUsuarios)); });
@@ -384,6 +527,7 @@
 
     try { $('#qr-url').textContent = (await PG.api('GET', 'admin/stats')).public_url; } catch (e) { /* */ }
     var inicial = (location.hash || '#resumen').slice(1);
-    seccion(['resumen', 'usuarios', 'movimientos', 'solicitudes', 'auditoria', 'qr'].indexOf(inicial) >= 0 ? inicial : 'resumen');
+    seccion(['resumen', 'recargas', 'usuarios', 'movimientos', 'solicitudes', 'auditoria', 'qr'].indexOf(inicial) >= 0 ? inicial : 'resumen');
+    sondearRecargas();
   });
 })();

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Recargar Gallarditos · Pagos Panateca</title>
+  <meta name="description" content="Pide tu recarga de Gallarditos con el efectivo que llevas: Jefatura la verá al instante.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F7F2E8">
+  <link rel="icon" href="assets/img/gallardito-icono.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/app.css?v=1">
+  <script src="assets/js/comun.js?v=1" defer></script>
+  <script src="assets/js/moneda3d.js?v=1" defer></script>
+  <script src="assets/js/recargar.js?v=1" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <img class="cabecera__logo" src="assets/img/logo-panateca.webp" width="42" height="42" alt="Panateca">
+    <div class="cabecera__titulo"><small>Recargar</small><span id="nombre">…</span></div>
+    <div class="cabecera__der">
+      <button class="boton boton--suave boton--chico" type="button" data-salir>Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido" id="contenido">
+    <section class="tarjeta" aria-labelledby="t-recarga">
+      <h1 id="t-recarga">¿Cuánto vas a recargar?</h1>
+      <p class="peq gris">Indica cuántos Gallarditos compras con el efectivo que llevas. Jefatura lo verá al instante en su pantalla, sin tener que buscarte.</p>
+      <div class="cantidades" id="rapidas"></div>
+      <div class="contador">
+        <button type="button" id="menos" aria-label="Un Gallardito menos">−</button>
+        <label class="oculto" for="cantidad">Gallarditos a recargar</label>
+        <input id="cantidad" type="number" inputmode="numeric" min="1" step="1" value="10">
+        <button type="button" id="mas" aria-label="Un Gallardito más">+</button>
+      </div>
+      <p class="equivale" id="equivale" aria-live="polite"></p>
+      <div class="error" id="error-recarga" hidden role="alert"></div>
+      <div class="progreso-envio" id="progreso-envio" hidden role="status" aria-live="polite">
+        <p>Enviando solicitud a Jefatura…</p>
+        <div class="barra-progreso"><div class="barra-progreso__pista"></div></div>
+      </div>
+      <button class="boton boton--primario boton--bloque boton--grande" type="button" id="pedir">Pedir recarga en Jefatura</button>
+    </section>
+    <p class="centro"><a href="app.html">← Volver a mi monedero</a></p>
+  </main>
+  <footer class="pie">
+    <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Condiciones</a>
+    <span class="pie__visitas"></span>
+  </footer>
+</body>
+</html>

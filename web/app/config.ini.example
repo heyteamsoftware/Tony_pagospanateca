@@ -24,8 +24,9 @@ COOKIE_SECURE = true
 
 ; Pagos
 PAYMENT_EXPIRY_MIN = 10      ; minutos que una solicitud espera en barra antes de caducar
+RECHARGE_EXPIRY_MIN = 20     ; minutos que una solicitud de recarga espera en Jefatura antes de caducar
 MAX_PAYMENT_G = 40           ; máximo por pago (40 G = 20 €)
-MAX_RECHARGE_G = 400         ; máximo por recarga (400 G = 200 €)
+MAX_RECHARGE_G = 400         ; máximo por recarga (400 G = 200 €), se aplica también al pedirla desde el móvil
 DEFAULT_DAILY_LIMIT_G = 20   ; límite diario para cuentas nuevas (0 = sin límite)
 
 ; Seguridad del acceso

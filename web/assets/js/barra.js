@@ -3,24 +3,10 @@
   'use strict';
   var PG = window.PG, $ = PG.$, h = PG.h;
   var version = -1, vistos = {}, primeraCarga = true, sonido = true, ocupado = {};
-  var fallos = 0, horaServidor = null, audio = null, avisoTimer = null;
+  var fallos = 0, horaServidor = null, avisoTimer = null;
   var nombresEstado = { confirmed: 'Cobrado', rejected: 'Rechazado', cancelled: 'Cancelado', expired: 'Caducado', reversed: 'Devuelto' };
 
-  function pitido() {
-    if (!sonido) return;
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.16].forEach(function (t, i) {
-        var o = audio.createOscillator(), g = audio.createGain();
-        o.frequency.value = i ? 1046 : 784; o.type = 'sine';
-        g.gain.setValueAtTime(0.0001, audio.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.25, audio.currentTime + t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + t + 0.14);
-        o.connect(g); g.connect(audio.destination);
-        o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.15);
-      });
-    } catch (e) { /* sin audio */ }
-  }
+  function pitido() { if (sonido) PG.pitido(); }
 
   function pintarCola(pendientes) {
     var cola = $('#cola');

@@ -299,6 +299,64 @@ def pruebas(db, env):
     s, r = admin.req("POST", f"admin/transactions/{rec}/reverse", {"amount": 15, "reason": "recarga equivocada", "idempotency_key": str(uuid.uuid4())})
     check(s == 200 and r["tx"]["amount"] == -15, "anulación parcial de la recarga dentro del disponible")
 
+    print("\n== Solicitud de recarga por QR (el cliente la pide, Jefatura la confirma)")
+    s, r = ana.req("GET", "me/recharges/pending")
+    check(s == 200 and r["request"] is None, "sin solicitud de recarga pendiente al empezar")
+    base = ana.req("GET", "me/wallet")[1]["account"]["balance"]
+    k = str(uuid.uuid4())
+    s, r = ana.req("POST", "me/recharges", {"amount": 10, "idempotency_key": k})
+    check(s == 200 and r["request"]["status"] == "pending" and len(r["request"]["code"]) == 3, "Ana pide 10 G, queda pendiente con código de 3 cifras")
+    rec_id = r["request"]["id"]
+    s, r = ana.req("POST", "me/recharges", {"amount": 10, "idempotency_key": k})
+    check(s == 200 and r["replayed"] and r["request"]["id"] == rec_id, "reintento con la misma clave → la misma solicitud")
+    s, r = ana.req("POST", "me/recharges", {"amount": 5, "idempotency_key": str(uuid.uuid4())})
+    check(s == 409 and r["error"] == "already_pending", "solo una solicitud de recarga pendiente a la vez")
+    s, r = ana.req("POST", "me/recharges", {"amount": 0, "idempotency_key": str(uuid.uuid4())})
+    check(s == 422, "no se puede pedir 0 G")
+    s, r = barra.req("GET", "admin/recharge-queue?v=-1")
+    check(s == 403, "la barra no ve la cola de recargas de Jefatura")
+    s, r = admin.req("GET", "admin/recharge-queue?v=-1")
+    check(s == 200 and any(p["id"] == rec_id and p["full_name"] == "Ana Pérez Rodríguez" and p["amount"] == 10 for p in r["pending"]), "Jefatura ve el nombre y los Gallarditos pedidos, sin tener que buscarla")
+
+    # Doble confirmación simultánea (doble toque en la pantalla de Jefatura).
+    def confirmar_recarga(i):
+        return admin.req("POST", f"admin/recharge-requests/{rec_id}/confirm", {"amount": 12}, puerto=PUERTOS[i % len(PUERTOS)])
+    with cf.ThreadPoolExecutor(8) as ex:
+        res = list(ex.map(confirmar_recarga, range(8)))
+    estados = [s for s, _ in res]
+    nuevos = [r for s, r in res if s == 200 and not r.get("replayed")]
+    check(all(s == 200 for s in estados) and len(nuevos) == 1, f"8 confirmaciones simultáneas con importe ajustado (12 G) → 1 abono real y 7 repeticiones ({estados})")
+    s, r = ana.req("GET", "me/wallet")
+    check(r["account"]["balance"] == base + 12, "se abonan los 12 G ajustados, no los 10 pedidos")
+    s, r = ana.req("GET", "me/recharges/pending")
+    check(s == 200 and r["request"] is None, "ya no queda pendiente tras confirmarse")
+    base += 12
+
+    print("\n== Recarga rechazada y cancelada")
+    s, r = ana.req("POST", "me/recharges", {"amount": 8, "idempotency_key": str(uuid.uuid4())})
+    rid2 = r["request"]["id"]
+    s, r = ana.req("POST", f"admin/recharge-requests/{rid2}/reject", {"reason": "x"})
+    check(s == 403, "el cliente no puede rechazarse su propia solicitud")
+    s, r = admin.req("POST", f"admin/recharge-requests/{rid2}/reject", {"reason": "No llevaba suficiente efectivo"})
+    check(s == 200 and r["request"]["status"] == "rejected", "Jefatura rechaza la recarga")
+    s, r = admin.req("POST", f"admin/recharge-requests/{rid2}/confirm", {})
+    check(s == 409, "no se puede confirmar una recarga ya rechazada")
+    s, r = ana.req("POST", "me/recharges", {"amount": 6, "idempotency_key": str(uuid.uuid4())})
+    rid3 = r["request"]["id"]
+    s, r = ana.req("POST", f"me/recharges/{rid3}/cancel", {})
+    check(s == 200 and r["request"]["status"] == "cancelled", "el cliente cancela su propia solicitud de recarga")
+    s, r = ana.req("GET", f"me/recharges/{rid3}")
+    check(r["account"]["balance"] == base, "cancelar una solicitud de recarga no cambia el saldo (nunca retuvo nada)")
+
+    print("\n== Caducidad de la solicitud de recarga")
+    s, r = ana.req("POST", "me/recharges", {"amount": 9, "idempotency_key": str(uuid.uuid4())})
+    rid4 = r["request"]["id"]
+    con = sqlite3.connect(db)
+    con.execute("UPDATE recharge_requests SET created_at = datetime('now', '-21 minutes') WHERE id = ?", (rid4,))
+    con.commit(); con.close()
+    s, r = ana.req("GET", f"me/recharges/{rid4}")
+    check(r["request"]["status"] == "expired" and r["account"]["balance"] == base, "tras 20 min sin atenderla, caduca sola (y no se abona nada)")
+
     print("\n== Desactivar cuenta libera pagos pendientes")
     s, r = admin.req("PATCH", f"admin/users/{ana_id}", {"status": "disabled"})
     s, r = admin.req("GET", f"admin/users/{ana_id}")
